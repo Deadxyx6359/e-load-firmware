@@ -1,0 +1,19 @@
+# Quick check: boots, calibrates, runs constant current at 1 A
+note Boot
+run 200
+expect state BOOT
+run_until MENU 5000
+send status
+note CC 1 A
+send key s
+expect state SETUP
+send key ds
+expect state WAIT_FOR_LOAD
+send sim dut 1
+run_until RUNNING 2000
+run 3000
+send status
+near I 1.0 0.01
+near ITRUE 1.0 0.02
+shot smoke_running
+stats

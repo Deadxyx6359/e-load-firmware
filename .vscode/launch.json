@@ -1,0 +1,29 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Main (ST-LINK)",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build/Debug/Main.elf",
+            "cwd": "${workspaceFolder}",
+            "preLaunchTask": "Build (Debug)",
+            "stopAtEntry": true,
+            "externalConsole": false,
+            "targetArchitecture": "arm",
+            "MIMode": "gdb",
+            "miDebuggerPath": "${env:LOCALAPPDATA}/stm32cube/bundles/gnu-gdb-for-stm32/14.3.1+st.2/bin/arm-none-eabi-gdb.exe",
+            "miDebuggerServerAddress": "localhost:61234",
+            "debugServerPath": "${env:LOCALAPPDATA}/stm32cube/bundles/stlink-gdbserver/7.14.0+st.2/bin/ST-LINK_gdbserver.exe",
+            "debugServerArgs": "-p 61234 -d -m 0 -cp \"${env:LOCALAPPDATA}/stm32cube/bundles/programmer/2.23.0/bin\"",
+            "serverStarted": "Waiting for debugger connection",
+            "filterStdout": true,
+            "filterStderr": true,
+            "serverLaunchTimeout": 20000,
+            "postRemoteConnectCommands": [
+                { "text": "load", "description": "Flash the program" },
+                { "text": "monitor reset", "description": "Reset and halt the MCU" }
+            ]
+        }
+    ]
+}

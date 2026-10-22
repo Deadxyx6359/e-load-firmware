@@ -1,0 +1,5 @@
+build
+mx.scratch
+!.settings
+tools/host_sim/out/
+docs/_guide_built.html

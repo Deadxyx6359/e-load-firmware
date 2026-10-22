@@ -1,0 +1,41 @@
+// The app.c state machine (week-6 diagram + FAULT and SETTINGS)
+digraph states {
+  graph [rankdir=TB, fontname="Segoe UI", fontsize=10, nodesep=0.45, ranksep=0.45, bgcolor="transparent", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=10, color="#3b5b7f", fillcolor="#eef3f9", width=1.6];
+  edge  [fontname="Segoe UI", fontsize=8, color="#55606e", arrowsize=0.6];
+
+  start [shape=point, width=0.12];
+  BOOT; CALIBRATE; MENU; SETTINGS; SETUP; WAIT_FOR_LOAD;
+  RUNNING [fillcolor="#e0f2e6", color="#2f7d4f"];
+  SAMPLING [fillcolor="#e0f2e6", color="#2f7d4f"];
+  SHOW_GRAPH;
+  FAULT [fillcolor="#fde2e1", color="#b42318"];
+  SHUTDOWN [peripheries=2, fillcolor="#f2f2f2", color="#555555"];
+  anyp [label="any state", shape=plaintext, fillcolor="none"];
+  anyf [label="any active state", shape=plaintext, fillcolor="none"];
+
+  start -> BOOT;
+  BOOT -> CALIBRATE [label="BOOT_DONE"];
+  CALIBRATE -> MENU [label="CAL_DONE"];
+  MENU -> SETUP [label="SELECT_MODE"];
+  MENU -> SETTINGS [label="OPEN_SETTINGS"];
+  SETTINGS -> MENU [label="EXIT", style=dashed];
+  SETTINGS -> CALIBRATE [label="REZERO"];
+  SETUP -> WAIT_FOR_LOAD [label="CONFIRM"];
+  SETUP -> MENU [label="EXIT", style=dashed];
+  WAIT_FOR_LOAD -> RUNNING [label="LOAD_CONNECTED"];
+  WAIT_FOR_LOAD -> SAMPLING [label="LOAD_CONNECTED\n(I-V Sweep mode)"];
+  WAIT_FOR_LOAD -> MENU [label="EXIT", style=dashed];
+  RUNNING -> SAMPLING [label="SAMPLE (RIGHT)"];
+  RUNNING -> SHOW_GRAPH [label="SEQ_DONE"];
+  RUNNING -> MENU [label="EXIT", style=dashed];
+  RUNNING -> CALIBRATE [label="LOAD_DISCONNECTED", color="#b7791f", fontcolor="#8a5a12"];
+  SAMPLING -> SHOW_GRAPH [label="SWEEP_DONE"];
+  SAMPLING -> RUNNING [label="EXIT", style=dashed];
+  SAMPLING -> CALIBRATE [label="LOAD_DISCONNECTED", color="#b7791f", fontcolor="#8a5a12"];
+  SHOW_GRAPH -> RUNNING [label="EXIT (CC/CP/CR)", style=dashed];
+  SHOW_GRAPH -> MENU [label="EXIT (tests)", style=dashed];
+  FAULT -> CALIBRATE [label="FAULT_CLEARED"];
+  anyf -> FAULT [label="FAULT", color="#b42318", fontcolor="#b42318"];
+  anyp -> SHUTDOWN [label="POWER_OFF"];
+}

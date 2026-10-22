@@ -1,0 +1,36 @@
+// Software layers: each file only calls the ones below it
+digraph layers {
+  graph [rankdir=TB, fontname="Segoe UI", fontsize=11, nodesep=0.25, ranksep=0.42, bgcolor="transparent", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=10, color="#3b5b7f", fillcolor="#eef3f9", width=1.5];
+  edge  [color="#7a8594", arrowsize=0.6];
+
+  main [label="main.c\n(CubeMX setup)", fillcolor="#f2f2f2", color="#777777"];
+
+  subgraph cluster_app { label="Application  (main loop, as fast as it can)"; fontsize=10; style="rounded,filled"; fillcolor="#f7f9fc"; color="#b9c6d6";
+    app [label="app.c\nstate machine", fillcolor="#dfe8f5"];
+    screens [label="screens.c\ndraw each state"];
+    ui [label="ui.c\nwidgets, editor, graph"];
+    console [label="console.c\nserial commands"];
+    datalog [label="datalog.c\nCSV to PC"];
+    settings [label="settings.c\nflash storage"];
+  }
+  subgraph cluster_ctrl { label="Control  (1 kHz interrupt)"; fontsize=10; style="rounded,filled"; fillcolor="#f3faf5"; color="#a9cdb5";
+    control [label="control.c\nprotect + regulate", fillcolor="#e0f2e6", color="#2f7d4f"];
+    sequencer [label="sequencer.c\nsweep, profile,\nthermal test"];
+    measure [label="measure.c\nvolts -> V, A, W, C"];
+  }
+  subgraph cluster_hw { label="Hardware layer"; fontsize=10; style="rounded,filled"; fillcolor="#fdf7ee"; color="#dcc29a";
+    board [label="board.c\nADC/DMA, DAC,\nLOAD_EN, fan, toggle", fillcolor="#fbeed7", color="#b7791f"];
+    sim [label="sim_load.c\nsimulated load"];
+    drivers [label="sharp_lcd.c  seesaw.c\nano_input.c"];
+  }
+  hal [label="STM32 HAL + BSP (ST's library)", fillcolor="#f2f2f2", color="#777777", width=4];
+
+  main -> app;
+  app -> screens -> ui -> drivers;
+  app -> console; app -> datalog; app -> settings; app -> control;
+  app -> drivers [style=dashed, label=" encoder", fontsize=8];
+  control -> sequencer; control -> measure; control -> board;
+  board -> sim [style=dashed, label=" if SIMULATION", fontsize=8];
+  board -> hal; drivers -> hal; settings -> hal;
+}

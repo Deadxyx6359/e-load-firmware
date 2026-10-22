@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>E-Load Firmware Guide</title>
+<style>
+  :root {
+    --ink: #1d2733;
+    --muted: #5b6878;
+    --navy: #1f3a5f;
+    --accent: #2f7d4f;
+    --line: #d6dde6;
+    --soft: #f4f7fa;
+    --warn: #b42318;
+    --amber: #b7791f;
+  }
+  @page {
+    size: Letter;
+    margin: 0.85in 0.85in 0.85in 0.85in;
+    @bottom-center { content: counter(page); font: 9pt "Segoe UI", sans-serif; color: #8a96a3; }
+    @top-right { content: "E-Load Firmware Guide"; font: 8.5pt "Segoe UI", sans-serif; color: #a3adb8; }
+  }
+  @page cover { margin: 0; @bottom-center { content: none; } @top-right { content: none; } }
+  @page partpage { @bottom-center { content: none; } @top-right { content: none; } }
+
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", "Calibri", sans-serif; font-size: 10.5pt; line-height: 1.55; color: var(--ink); margin: 0; }
+  p { margin: 0 0 0.7em 0; }
+  h1, h2, h3, h4 { color: var(--navy); line-height: 1.25; break-after: avoid; }
+  h1 { font-size: 22pt; font-weight: 600; margin: 0 0 0.25em 0; }
+  h1 .num { color: var(--accent); font-weight: 600; margin-right: 0.35em; }
+  h2 { font-size: 13.5pt; font-weight: 600; margin: 1.5em 0 0.5em 0; padding-bottom: 0.2em; border-bottom: 1.5px solid var(--line); }
+  h3 { font-size: 11.5pt; font-weight: 600; margin: 1.2em 0 0.4em 0; }
+  h4 { font-size: 10.5pt; margin: 1em 0 0.3em 0; color: var(--ink); }
+  .lede { font-size: 11.5pt; color: var(--muted); margin-bottom: 1.4em; }
+  a { color: var(--navy); text-decoration: none; }
+  code { font-family: "Cascadia Mono", "Consolas", monospace; font-size: 9pt; background: #eef2f6; padding: 0.05em 0.3em; border-radius: 3px; }
+  pre { font-family: "Cascadia Mono", "Consolas", monospace; font-size: 8.4pt; line-height: 1.42; background: #f6f8fa;
+        border: 1px solid var(--line); border-left: 3px solid var(--navy); border-radius: 4px; padding: 0.7em 0.9em;
+        white-space: pre-wrap; break-inside: avoid; margin: 0.6em 0 1em 0; }
+  pre.long { break-inside: auto; orphans: 4; widows: 4; }
+  pre.code .file { display: block; font-family: "Segoe UI", sans-serif; font-size: 8pt; color: var(--muted); margin-bottom: 0.4em; }
+  pre.cmd { border-left-color: var(--accent); }
+
+  section.chapter { break-before: page; }
+  .part { page: partpage; break-before: page; height: 9.2in; display: flex; flex-direction: column; justify-content: center; }
+  .part .tag { font-size: 11pt; letter-spacing: 0.25em; color: var(--accent); text-transform: uppercase; font-weight: 600; }
+  .part h1 { font-size: 34pt; margin: 0.2em 0 0.3em 0; }
+  .part p { font-size: 12pt; color: var(--muted); max-width: 5.6in; }
+  .part .chips { margin-top: 1.2em; }
+  .part .chips span { display: inline-block; border: 1px solid var(--line); border-radius: 14px; padding: 0.15em 0.75em; margin: 0 0.4em 0.4em 0; font-size: 9.5pt; color: var(--navy); background: var(--soft); }
+
+  table { width: 100%; border-collapse: collapse; margin: 0.6em 0 1.2em 0; font-size: 9.5pt; break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { text-align: left; background: var(--navy); color: #fff; font-weight: 600; padding: 0.42em 0.6em; }
+  td { padding: 0.4em 0.6em; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:nth-child(even) td { background: #f8fafc; }
+  table.cfg td:first-child, table.cfg td:nth-child(2) { white-space: nowrap; }
+  table.cfg tr.sec td { background: #e7eef6 !important; color: var(--navy); font-weight: 600; padding-top: 0.6em; }
+  table.api td:first-child { width: 52%; }
+  table.api code { background: none; padding: 0; font-size: 8.4pt; }
+  h3.api { font-family: "Cascadia Mono", "Consolas", monospace; font-size: 10.5pt; margin-top: 1.4em; }
+  table.compact td, table.compact th { padding: 0.3em 0.55em; }
+
+  .callout { border-radius: 6px; padding: 0.75em 1em; margin: 0.9em 0 1.2em 0; break-inside: avoid; background: var(--soft); border-left: 4px solid var(--navy); }
+  .callout.tip { background: #eef8f1; border-left-color: var(--accent); }
+  .callout.warn { background: #fdf0ef; border-left-color: var(--warn); }
+  .callout.amber { background: #fdf6e9; border-left-color: var(--amber); }
+  .callout b.t { display: block; margin-bottom: 0.2em; color: var(--navy); }
+  .callout.tip b.t { color: var(--accent); }
+  .callout.warn b.t { color: var(--warn); }
+  .callout.amber b.t { color: #8a5a12; }
+
+  figure { margin: 1em 0 1.3em 0; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 0.4em; }
+  .shots { display: flex; flex-wrap: wrap; gap: 0.25in; justify-content: center; margin: 0.8em 0 1.2em 0; break-inside: avoid; }
+  .shots figure { margin: 0; width: 3.05in; }
+  .shots img, img.shot { border: 1px solid #c7cfc2; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+  .shots.three figure { width: 2.15in; }
+  figure.single img.shot { width: 3.6in; }
+  .diagram img { max-height: 6.3in; }
+
+  .cover { page: cover; height: 11in; width: 8.5in; position: relative; overflow: hidden;
+           background: linear-gradient(160deg, #1f3a5f 0%, #24476f 55%, #2f7d4f 140%); color: #fff; }
+  .cover .inner { position: absolute; left: 0.9in; right: 0.9in; top: 1.2in; }
+  .cover .kicker { letter-spacing: 0.3em; text-transform: uppercase; font-size: 10pt; color: #bfe3cd; font-weight: 600; }
+  .cover h1 { color: #fff; font-size: 40pt; margin: 0.25em 0 0.15em 0; font-weight: 600; }
+  .cover .sub { font-size: 14pt; color: #dce6f2; }
+  .cover img { position: absolute; left: 0.9in; right: 0.9in; width: 6.7in; bottom: 2.15in; border-radius: 8px; box-shadow: 0 6px 22px rgba(0,0,0,0.35); }
+  .cover .meta { position: absolute; left: 0.9in; bottom: 0.8in; font-size: 10pt; color: #dce6f2; line-height: 1.7; }
+
+  .toc { columns: 1; }
+  .toc .p { font-weight: 600; color: var(--navy); margin-top: 1em; font-size: 11.5pt; }
+  .toc ol { margin: 0.2em 0 0 0; padding-left: 1.4em; }
+  .toc li { margin: 0.12em 0; }
+  .levels { display: flex; gap: 0.2in; margin: 1em 0; }
+  .levels div { flex: 1; background: var(--soft); border-radius: 8px; padding: 0.8em 0.9em; border-top: 4px solid var(--navy); }
+  .levels div:nth-child(2) { border-top-color: var(--accent); }
+  .levels div:nth-child(3) { border-top-color: var(--amber); }
+  .levels b { display: block; color: var(--navy); margin-bottom: 0.3em; }
+  .kv { display: grid; grid-template-columns: 1.6in 1fr; gap: 0.25em 0.8em; margin: 0.6em 0 1em 0; }
+  .kv div:nth-child(odd) { color: var(--muted); }
+  .pipe { display: flex; flex-wrap: wrap; gap: 0.08in; margin: 0.6em 0 1em 0; }
+  .pipe span { background: #e9f6ee; border: 1px solid #a9cdb5; border-radius: 5px; padding: 0.25em 0.55em; font-size: 9pt; }
+  .small { font-size: 9pt; color: var(--muted); }
+  .nobreak { break-inside: avoid; }
+  kbd { font-family: "Segoe UI", sans-serif; font-size: 8.5pt; border: 1px solid #b8c2cc; border-bottom-width: 2px; border-radius: 3px; padding: 0 0.35em; background: #fff; }
+</style>
+</head>
+<body>
+
+<!-- ======================================================================= COVER -->
+<div class="cover">
+  <div class="inner">
+    <div class="kicker">Power Systems Group 1 &middot; Texas Tech University &middot; Fall 2026</div>
+    <h1>E-Load Firmware Guide</h1>
+    <div class="sub">Electronic DC Load on the NUCLEO-G474RE<br>User manual &middot; Code &middot; Hardware</div>
+  </div>
+  <img src="img/pcb_3d_angle.png" alt="">
+  <div class="meta">
+    Firmware v1.0 &nbsp;&middot;&nbsp; October 15, 2026<br>
+    Mark Rose (firmware, enclosure) &nbsp;&middot;&nbsp; Ashley Gomez (circuit design) &nbsp;&middot;&nbsp; Ian Conatser (PCB)
+  </div>
+</div>
+
+<!-- ======================================================================= HOW TO READ -->
+<section class="chapter">
+  <h1>About this guide</h1>
+  <p class="lede">This guide explains the e-load firmware at three levels, starting with what you see on the front panel and ending at the pins and circuits. Each level stands on its own, so you can stop at the depth you need.</p>
+
+  <div class="levels">
+    <div><b>Part 1 &mdash; User Manual</b>What the e-load does and how to use it: controls, screens, modes, tests, settings, faults, the PC connection and the simulator. No code.</div>
+    <div><b>Part 2 &mdash; The Code</b>How the firmware is built: the two loops, every file, the control maths, protection, the state machine, settings storage, the configuration file and how to change things safely.</div>
+    <div><b>Part 3 &mdash; The Hardware</b>Pinouts, the J1 header, the load channel circuit and its scaling, the thermistors, the PCB, and every CubeMX setting with the reason for it.</div>
+  </div>
+
+  <h2>Where things stand</h2>
+  <table class="compact">
+    <thead><tr><th style="width:38%">Item</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>CubeMX project <code>Main.ioc</code></td><td>Complete: 9-input ADC with DMA, DAC, timers, watchdog, display, encoder</td></tr>
+      <tr><td>Firmware features</td><td>Complete: CC/CP/CR modes, I-V sweep, load profiles, thermal test, 12 protections, settings in flash, serial console and logging</td></tr>
+      <tr><td>Build</td><td>0 warnings, also with extra-strict checks. About 105 KB flash, 37 KB RAM.</td></tr>
+      <tr><td>PC test suite (<code>tools/host_sim</code>)</td><td>102 of 102 checks pass</td></tr>
+      <tr><td>On the NUCLEO-G474RE</td><td>Flashed and tested in simulation mode with the display and encoder (October 15)</td></tr>
+      <tr><td>Real e-load PCB</td><td>Not built yet: the analog inputs are simulated (<code>ELOAD_SIMULATION 1</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Words used throughout</h2>
+  <div class="kv">
+    <div>DUT</div><div>Device Under Test: the power supply or battery connected to the e-load.</div>
+    <div>Setpoint</div><div>The value you ask for: amps, watts or ohms, depending on the mode.</div>
+    <div>Channel</div><div>One of the three identical MOSFET circuits that share the load current.</div>
+    <div>DAC / ADC</div><div>The chip's voltage output (sets the current) and voltage input (measures everything).</div>
+    <div>Control loop</div><div>Code that runs 1000 times a second: measure, check for danger, set the output.</div>
+    <div>Fault</div><div>A protection trip. The output turns off until you clear it.</div>
+  </div>
+  <p class="small">A full glossary is at the end.</p>
+</section>
+
+<section class="chapter">
+  <h1>Contents</h1>
+  <div class="toc">
+    <div class="p">Part 1 &mdash; User Manual</div>
+    <ol>
+      <li>What the e-load does</li><li>Controls and the front panel</li><li>Quick start</li>
+      <li>Setting values</li><li>Running a load: CC, CP and CR</li><li>The automatic tests</li>
+      <li>The Settings screen</li><li>Faults: what they mean</li><li>Connecting a PC</li>
+      <li>Simulation mode and demos</li><li>Troubleshooting</li>
+    </ol>
+    <div class="p">Part 2 &mdash; The Code</div>
+    <ol start="12">
+      <li>The big picture</li><li>Project layout and files</li><li>Start-up and the main loop</li>
+      <li>The 1 ms control tick</li><li>Measurement</li><li>Regulation</li><li>Protection</li>
+      <li>The state machine</li><li>The automatic tests</li><li>Display, encoder and screens</li>
+      <li>Settings storage</li><li>Serial console and logging</li><li>The simulator</li>
+      <li>Configuration reference (<code>eload_config.h</code>)</li><li>Making changes safely</li><li>Testing on a PC</li>
+    </ol>
+    <div class="p">Part 3 &mdash; The Hardware</div>
+    <ol start="29">
+      <li>System overview</li><li>Nucleo pinout</li><li>The J1 header</li><li>Display and encoder wiring</li>
+      <li>The load channel</li><li>Setpoint and enable</li><li>Voltage and temperature sensing</li>
+      <li>Power, fan and switch</li><li>The PCB</li><li>Thermal design</li>
+      <li>Microcontroller settings (CubeMX)</li><li>Open hardware items</li>
+    </ol>
+    <div class="p">Appendices</div>
+    <ol type="A"><li>Function reference</li><li>Glossary</li></ol>
+  </div>
+  <p class="small" style="margin-top:1.5em">Tip: the PDF has bookmarks for every chapter. Open the bookmarks panel in your PDF viewer to jump around.</p>
+</section>
+
+<!-- ======================================================================= PART 1 -->
+<div class="part">
+  <div class="tag">Part 1</div>
+  <h1>User Manual</h1>
+  <p>Everything you need to operate the e-load: the controls, every screen, the modes and tests, the settings, what each fault means, and how to drive it from a PC or demonstrate it without the PCB.</p>
+  <div class="chips"><span>Controls</span><span>Screens</span><span>Modes</span><span>Tests</span><span>Settings</span><span>Faults</span><span>Serial port</span><span>Simulation</span></div>
+</div>
+
+<section class="chapter">
+  <h1><span class="num">1</span>What the e-load does</h1>
+  <p class="lede">An electronic load draws a controlled amount of current from a power source, turning the energy into heat. It is used to test power supplies, batteries and converters under realistic conditions.</p>
+  <p>The source being tested (the <b>DUT</b>) connects to the input terminals. Inside, three identical channels share the current. Each one is a MOSFET acting as a variable resistor, controlled by an op-amp that compares the actual current (measured across a 0.1&nbsp;&Omega; resistor) with the requested current. The NUCLEO-G474RE board tells the channels what current to draw, measures the voltage, current and temperatures, protects the hardware, and runs the display and controls.</p>
+
+  <h2>Specification</h2>
+  <table class="compact">
+    <thead><tr><th style="width:40%">Item</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>DUT voltage</td><td>5 to 24 V (over-voltage trip at 30 V)</td></tr>
+      <tr><td>Load current</td><td>0.1 to 3 A total, about 1 A per channel</td></tr>
+      <tr><td>Regulation target</td><td>Within &plusmn;2 %</td></tr>
+      <tr><td>Power</td><td>Up to 72 W total, 24 W per MOSFET</td></tr>
+      <tr><td>Measurements</td><td>Voltage, current per channel, power, three heatsink temperatures, estimated MOSFET temperature</td></tr>
+      <tr><td>Data out</td><td>Live CSV log and test results over USB (the Nucleo's ST-LINK serial port)</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What it can do</h2>
+  <table class="compact">
+    <thead><tr><th style="width:30%">Mode</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Constant Current</b> (CC)</td><td>Draws a fixed current, whatever the voltage.</td></tr>
+      <tr><td><b>Constant Power</b> (CP)</td><td>Draws a fixed power. The current changes as the voltage changes (I = P &divide; V).</td></tr>
+      <tr><td><b>Constant Resistance</b> (CR)</td><td>Behaves like a fixed resistor (I = V &divide; R).</td></tr>
+      <tr><td><b>I-V Sweep</b></td><td>Steps the current up and records the voltage at each step, then graphs the DUT's I-V curve and works out its open-circuit voltage and internal resistance.</td></tr>
+      <tr><td><b>Load Profile</b></td><td>Runs a timed pattern of currents (staircase, ramp, pulses) or discharges a battery down to a cut-off voltage.</td></tr>
+      <tr><td><b>Thermal Test</b></td><td>Holds increasing power levels until the heatsinks settle, then works out how well they shed heat and the maximum safe power.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">2</span>Controls and the front panel</h1>
+  <p class="lede">You control the e-load with the ANO wheel encoder: a rotating wheel plus five buttons. Everything appears on the 2.7-inch Sharp display.</p>
+
+  <h2>The buttons</h2>
+  <table class="compact">
+    <thead><tr><th style="width:26%">Control</th><th>General meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>Wheel</b></td><td>Move through lists, or change the value being edited or the running setpoint.</td></tr>
+      <tr><td><b>UP / DOWN</b></td><td>Move through lists. While editing or running, make each wheel click change the value 10&times; more or 10&times; less.</td></tr>
+      <tr><td><b>SELECT</b> (centre)</td><td>Open, choose, start editing, finish editing. While running: turn the output off and on.</td></tr>
+      <tr><td><b>Hold SELECT</b> (1 s)</td><td>Go back. In FAULT it clears the fault; in SHUTDOWN it restarts.</td></tr>
+      <tr><td><b>LEFT</b></td><td>Go back one level.</td></tr>
+      <tr><td><b>RIGHT</b></td><td>Open (in lists). While running CC/CP/CR: start an I-V sweep. On a graph: send the data to the PC again.</td></tr>
+      <tr><td><b>Blue button</b> on the Nucleo</td><td>Emergency stop: the output turns off immediately, from any screen.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Reading the screen</h2>
+  <p>Every screen has the same three areas: a dark <b>title bar</b> (screen name on the left, status on the right), the <b>content</b> in the middle, and a <b>footer</b> that lists the buttons you can use right now. If you are unsure what a button does, read the footer.</p>
+  <figure class="single"><img class="shot" src="img/07_running_cc.png" style="width:4.2in"><figcaption>The running screen: title and status tag at the top, live readings in the middle, button hints in the footer.</figcaption></figure>
+
+  <div class="callout"><b class="t">The ON/OFF toggle</b>The enclosure's toggle switch is currently wired as a 12 V power switch on the PCB, so the firmware cannot read it. Shut down from the menu (<i>Shut down</i>) instead. When the switch is wired to the Nucleo (D4), set <code>ELOAD_TOGGLE_FITTED</code> to 1 and switching OFF will save settings and shut down; switching back ON restarts.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">3</span>Quick start</h1>
+  <p class="lede">From power-on to drawing current takes about ten seconds.</p>
+  <ol>
+    <li><b>Power on.</b> The boot screen shows the version, whether saved settings were found, and "SIMULATED LOAD" while the firmware is in simulation mode.</li>
+    <li><b>Calibration (automatic, under a second).</b> The output is held off while the firmware measures what the current sensors read at zero current. Buttons are ignored on purpose.</li>
+    <li><b>Choose a mode</b> from the menu with the wheel and SELECT.</li>
+    <li><b>Set the value</b> (for example 1.500 A) and select <b>Start &gt;</b>.</li>
+    <li><b>Connect the DUT.</b> When more than 1 V has been present for half a second, the load starts automatically.</li>
+  </ol>
+  <div class="shots three">
+    <figure><img src="img/01_boot.png"><figcaption>Boot</figcaption></figure>
+    <figure><img src="img/02_calibrate.png"><figcaption>Calibrating</figcaption></figure>
+    <figure><img src="img/03_menu.png"><figcaption>Mode menu</figcaption></figure>
+  </div>
+  <div class="shots">
+    <figure><img src="img/06_wait_for_load.png"><figcaption>Waiting for the DUT</figcaption></figure>
+    <figure><img src="img/07_running_cc.png"><figcaption>Running at 1 A</figcaption></figure>
+  </div>
+  <div class="callout tip"><b class="t">Without a PCB</b>In simulation mode there is no real DUT: type <code>sim dut 1</code> in the serial monitor to "plug in" a simulated 12 V supply. See chapter 10.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">4</span>Setting values</h1>
+  <p class="lede">Every setup screen and the Settings screen use the same list editor.</p>
+  <ol>
+    <li>Turn the wheel (or UP/DOWN) to highlight a row.</li>
+    <li>Press <b>SELECT</b> to edit it. The value turns white on black.</li>
+    <li>Turn the <b>wheel</b> to change the value. <b>UP/DOWN</b> make each click 10&times; bigger or smaller; the footer shows the current step.</li>
+    <li>Press <b>SELECT</b> or <b>LEFT</b> to finish editing.</li>
+    <li>Highlight <b>Start &gt;</b> and press SELECT to begin. LEFT (when not editing) goes back without starting.</li>
+  </ol>
+  <div class="shots">
+    <figure><img src="img/04_setup_cc.png"><figcaption>Constant Current setup</figcaption></figure>
+    <figure><img src="img/05_setup_cc_editing.png"><figcaption>Editing the current (step 0.1 A)</figcaption></figure>
+  </div>
+
+  <h2>What each setup screen asks for</h2>
+  <table class="compact">
+    <thead><tr><th style="width:20%">Mode</th><th style="width:25%">Value</th><th style="width:20%">Range</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Constant Current</td><td>Current</td><td>0 &ndash; 3 A</td><td>Default 1 A</td></tr>
+      <tr><td>Constant Power</td><td>Power</td><td>0 &ndash; 72 W</td><td>Default 10 W</td></tr>
+      <tr><td>Constant Resistance</td><td>Resistance</td><td>0.5 &ndash; 1000 &Omega;</td><td>Default 10 &Omega;</td></tr>
+      <tr><td rowspan="4">I-V Sweep</td><td>Start current</td><td>0 &ndash; 3 A</td><td>Default 0 A (measures the open-circuit voltage first)</td></tr>
+      <tr><td>Stop current</td><td>0 &ndash; 3 A</td><td>Default 3 A</td></tr>
+      <tr><td>Points</td><td>2 &ndash; 128</td><td>Default 31</td></tr>
+      <tr><td>Dwell per point</td><td>20 &ndash; 5000 ms</td><td>Default 200 ms: half to settle, half to average</td></tr>
+      <tr><td rowspan="4">Load Profile</td><td>Profile</td><td>4 choices</td><td>Staircase, Ramp, Pulse, Discharge (chapter 6)</td></tr>
+      <tr><td>Peak current</td><td>0 &ndash; 3 A</td><td>Scales the whole pattern. Default 2 A</td></tr>
+      <tr><td>Repeats</td><td>1 &ndash; 100</td><td>Runs the pattern this many times</td></tr>
+      <tr><td>UV cutoff</td><td>0 &ndash; 24 V</td><td>0 = off. Needed for Discharge</td></tr>
+      <tr><td rowspan="4">Thermal Test</td><td>First power</td><td>1 &ndash; 72 W</td><td>Default 10 W</td></tr>
+      <tr><td>Power step</td><td>1 &ndash; 72 W</td><td>Default 10 W</td></tr>
+      <tr><td>Last power</td><td>1 &ndash; 72 W</td><td>Default 60 W</td></tr>
+      <tr><td>Min hold</td><td>10 &ndash; 1800 s</td><td>Shortest time at each power level. Default 120 s</td></tr>
+    </tbody>
+  </table>
+  <p class="small">The last value used in each mode is remembered and saved to flash the next time you return to the menu.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">5</span>Running a load: CC, CP and CR</h1>
+  <p class="lede">Once the DUT is connected, the running screen shows live readings and lets you adjust the setpoint without stopping.</p>
+  <div class="shots">
+    <figure><img src="img/09_running_cp.png"><figcaption>Constant Power at 10 W</figcaption></figure>
+    <figure><img src="img/10_running_cr.png"><figcaption>Constant Resistance at 10 &Omega;</figcaption></figure>
+  </div>
+  <h2>What is on the screen</h2>
+  <ul>
+    <li><b>Big numbers:</b> DUT voltage, total current and power (averaged over about 0.1 s).</li>
+    <li><b>Step / Set</b> (right): how much one wheel click changes the setpoint, and the setpoint itself.</li>
+    <li><b>Ch</b>: current in each of the three channels. They should be close to equal.</li>
+    <li><b>Sink</b>: the three heatsink temperatures, and <b>Tj</b>, the estimated temperature inside the hottest MOSFET.</li>
+  </ul>
+  <h2>Controls while running</h2>
+  <table class="compact">
+    <thead><tr><th style="width:26%">Control</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td>Wheel</td><td>Change the setpoint live (CC starts at 0.01 A per click; CP and CR at 1).</td></tr>
+      <tr><td>UP / DOWN</td><td>Step 10&times; bigger / smaller.</td></tr>
+      <tr><td>SELECT</td><td>Pause (output off) and resume.</td></tr>
+      <tr><td>RIGHT</td><td>Run an I-V sweep, then return here.</td></tr>
+      <tr><td>LEFT or hold SELECT</td><td>Stop and return to the menu.</td></tr>
+    </tbody>
+  </table>
+  <h2>The status tag (top right)</h2>
+  <table class="compact">
+    <thead><tr><th style="width:22%">Tag</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>ON</b></td><td>Drawing current normally.</td></tr>
+      <tr><td><b>OFF</b></td><td>Paused.</td></tr>
+      <tr><td><b>LIMITED</b></td><td>Your setting would exceed the current, power or temperature limit, so it is being held back.</td></tr>
+      <tr><td><b>DUT LIMIT</b></td><td>The DUT cannot supply that much: its voltage has collapsed (for example a bench supply in current limit). Not a fault.</td></tr>
+      <tr><td><b>CUTOFF</b></td><td>The DUT voltage fell below the UV cutoff, so the output stopped.</td></tr>
+    </tbody>
+  </table>
+  <div class="shots">
+    <figure><img src="img/11_running_power_limited.png"><figcaption>LIMITED: the power limit holds the current back</figcaption></figure>
+    <figure><img src="img/08b_running_dut_limit.png"><figcaption>DUT LIMIT: the supply can only give 1 A</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">6</span>The automatic tests</h1>
+  <p class="lede">Three tests run by themselves and finish with a graph. Every result is also sent to the PC as CSV.</p>
+
+  <h2>I-V Sweep</h2>
+  <p>Steps the current from the start to the stop value. At each step it waits for the current to arrive, waits half the dwell time for things to settle, then averages the voltage and current over the second half. If the DUT's voltage collapses below 0.5 V it stops early and keeps the points it has. The graph shows voltage against current with a straight-line fit <b>V = Voc &minus; I &times; Rint</b>: <b>Voc</b> is the open-circuit voltage and <b>Rint</b> the DUT's internal resistance.</p>
+  <div class="shots">
+    <figure><img src="img/13_sampling.png"><figcaption>Sweep in progress: the graph grows point by point</figcaption></figure>
+    <figure><img src="img/14_graph_sweep.png"><figcaption>Result with the fit line, Voc and Rint</figcaption></figure>
+  </div>
+  <p>On any graph, <b>UP/DOWN</b> switches to the second measured series (power for a sweep, current for a profile, power per heatsink for the thermal test), <b>RIGHT</b> sends the data to the PC again and <b>SELECT/LEFT</b> goes back.</p>
+
+  <h2>Load Profile</h2>
+  <table class="compact">
+    <thead><tr><th style="width:22%">Profile</th><th>Pattern (scaled by Peak current)</th></tr></thead>
+    <tbody>
+      <tr><td>Staircase</td><td>25 %, 50 %, 75 %, 100 % of peak for 5 s each, then 0 for 2 s</td></tr>
+      <tr><td>Ramp</td><td>0 &rarr; peak over 20 s, then back to 0 over 20 s</td></tr>
+      <tr><td>Pulse</td><td>Peak for 1 s, 10 % for 1 s, four times</td></tr>
+      <tr><td>Discharge</td><td>Hold peak until the DUT drops below the UV cutoff (battery tests)</td></tr>
+    </tbody>
+  </table>
+  <p>The graph shows voltage against time; the summary gives the charge (Ah) and energy (Wh) drawn. Up to 128 points are kept; on long runs the firmware keeps every second point and records half as often, so it never runs out of space.</p>
+  <div class="shots">
+    <figure><img src="img/15_running_profile.png"><figcaption>Staircase running</figcaption></figure>
+    <figure><img src="img/20_graph_discharge.png"><figcaption>Battery discharge to a 10 V cutoff</figcaption></figure>
+  </div>
+
+  <h2>Thermal Test</h2>
+  <p>Starts with 30 s at 0 W to find the room temperature, then holds each power level until the hottest heatsink stops warming (less than 0.5 &deg;C per minute over 30 s, after at least the minimum hold; at most 15 minutes). It ends early if a heatsink reaches 85 &deg;C or the DUT cannot supply the power. A straight-line fit of heatsink temperature against power gives <b>Rsink</b>, the heatsink's thermal resistance in &deg;C/W, and <b>Pth</b>, the total power the heatsinks could handle at 40 &deg;C ambient before a MOSFET reaches 125 &deg;C. Pth is a thermal limit only; the 72 W rating still applies.</p>
+  <div class="shots">
+    <figure><img src="img/18_running_thermal.png"><figcaption>Holding a power step</figcaption></figure>
+    <figure><img src="img/19_graph_thermal.png"><figcaption>Result: Rsink and Pth</figcaption></figure>
+  </div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">7</span>The Settings screen</h1>
+  <p class="lede">Open <b>Settings</b> from the menu. Changes take effect immediately and are saved to flash when you return to the menu.</p>
+  <figure class="single"><img class="shot" src="img/22_settings.png"><figcaption>The Settings screen (simulation mode)</figcaption></figure>
+  <table>
+    <thead><tr><th style="width:22%">Setting</th><th style="width:16%">Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>UV cutoff</b></td><td>0 V (off)</td><td>Under-voltage cutoff. If the DUT stays below this voltage for 0.2 s, the output turns off and the screen shows CUTOFF. Use it so a battery is not over-discharged.</td></tr>
+      <tr><td><b>Power limit</b></td><td>72 W</td><td>Total power the load will draw, from 1 W up to 72 W. Above this, the current is held back (LIMITED). Over-power trips at 1.1&times; this value.</td></tr>
+      <tr><td><b>Serial log</b></td><td>Off</td><td>Sends live <code>DATA</code> lines to the PC: Off, 1 per second or 10 per second.</td></tr>
+      <tr><td><b>Fan</b></td><td>Auto</td><td>Only shown when a fan driver is fitted (<code>ELOAD_FAN_FITTED 1</code>). Auto follows the heatsink temperature; Max runs it at 100 %.</td></tr>
+      <tr><td><b>Current trim</b></td><td>On</td><td>The closed-loop correction that makes the measured current match the setpoint exactly. Turn it off only to see the uncorrected hardware.</td></tr>
+      <tr><td><b>Sim DUT</b></td><td>Removed</td><td>Simulation only: plug the simulated DUT in or out.</td></tr>
+      <tr><td><b>Sim voltage</b></td><td>12 V</td><td>Simulation only: the DUT's open-circuit voltage.</td></tr>
+      <tr><td><b>Sim resistance</b></td><td>0.05 &Omega;</td><td>Simulation only: the DUT's internal resistance.</td></tr>
+      <tr><td><b>Sim I limit</b></td><td>5 A</td><td>Simulation only: the DUT's current limit.</td></tr>
+      <tr><td><b>Sim battery</b></td><td>0 Ah</td><td>Simulation only: above 0, the DUT behaves like a battery of this capacity that sags as it empties.</td></tr>
+      <tr><td><b>Re-zero sensors</b></td><td>&ndash;</td><td>Runs CALIBRATE again (output off, current sensors zeroed).</td></tr>
+      <tr><td><b>Reset calibration</b></td><td>&ndash;</td><td>Sets the multimeter calibration gains back to 1.0.</td></tr>
+      <tr><td><b>Restore defaults</b></td><td>&ndash;</td><td>Puts every setting back to its default.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout"><b class="t">Where settings live</b>Settings and calibration are stored in the last 2 KB page of the chip's flash memory with a checksum. They survive power-off and re-flashing the firmware. If the stored copy is damaged or missing, the defaults are used and the boot screen says so.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">8</span>Faults: what they mean</h1>
+  <p class="lede">The firmware checks for danger 1000 times a second. A fault turns the output off immediately and shows the FAULT screen with the cause and the reading that caused it.</p>
+  <figure class="single"><img class="shot" src="img/21_fault_overvoltage.png"><figcaption>A fault screen</figcaption></figure>
+  <p><b>To clear a fault</b>, fix the cause and hold <b>SELECT</b>. The firmware re-calibrates and returns to the menu. If the cause is still there, it trips again straight away.</p>
+  <table>
+    <thead><tr><th style="width:23%">Fault</th><th style="width:30%">Trips when</th><th>What to check</th></tr></thead>
+    <tbody>
+      <tr><td>Over-voltage</td><td>DUT &gt; 30 V for 10 ms</td><td>The DUT voltage is too high for the load.</td></tr>
+      <tr><td>Over-current</td><td>Total &gt; 3.3 A for 5 ms</td><td>Control problem or a shorted channel.</td></tr>
+      <tr><td>Channel over-current</td><td>One channel &gt; 1.25 A for 5 ms</td><td>That channel's MOSFET or op-amp (the screen names the channel).</td></tr>
+      <tr><td>Over-power</td><td>Total &gt; 1.1 &times; power limit for 0.1 s</td><td>Setting too high, or the DUT voltage jumped.</td></tr>
+      <tr><td>Channel over-power</td><td>One MOSFET &gt; 27.6 W for 0.1 s</td><td>Uneven sharing between channels.</td></tr>
+      <tr><td>Heatsink over-temp</td><td>Hottest heatsink &gt; 100 &deg;C for 0.5 s</td><td>Airflow, fan, room temperature. Names the hottest heatsink.</td></tr>
+      <tr><td>MOSFET over-temp</td><td>Estimated junction &gt; 125 &deg;C for 0.5 s</td><td>Too much power for how hot the heatsink already is.</td></tr>
+      <tr><td>Temp sensor fault</td><td>A thermistor reads open or shorted for 0.5 s</td><td>Thermistor wire or connector (JT1&ndash;JT3). Names the sensor.</td></tr>
+      <tr><td>Current too high</td><td>More than 1.1 &times; command + 0.1 A, for 0.3 s</td><td>Shorted MOSFET or a runaway control loop.</td></tr>
+      <tr><td>No current flowing</td><td>Voltage present but less than half the command, for 1 s</td><td>Blown fuse, open channel, broken wire.</td></tr>
+      <tr><td>Channel imbalance</td><td>One channel far from its 1/3 share for 1 s</td><td>A dead or weak channel. The screen names the worst one.</td></tr>
+      <tr><td>Current while off</td><td>More than 0.15 A while the output is off, for 0.1 s</td><td>Shorted MOSFET, or the JP2 override jumper fitted.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn"><b class="t">Safety backstops outside the firmware</b>If the firmware freezes, the watchdog resets the chip within about a second. During the reset LOAD_EN goes low and the PCB's enable circuit clamps the setpoint to zero, so the load turns off even without working code. A crash or start-up error also turns the output off before stopping.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">9</span>Connecting a PC</h1>
+  <p class="lede">The Nucleo's USB cable carries a serial port (COM7 on this PC) for live data, test results and typed commands.</p>
+  <h2>Opening the serial monitor</h2>
+  <pre class="cmd">py -3.12 -m serial.tools.miniterm COM7 115200 -e</pre>
+  <p><code>-e</code> shows what you type. Press <kbd>Ctrl</kbd>+<kbd>]</kbd> to quit. Any serial terminal works at <b>115200 baud, 8N1</b>; set it to send CR or CRLF at the end of a line.</p>
+  <h2>Commands</h2>
+  <table class="compact">
+    <thead><tr><th style="width:30%">Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>help</code></td><td>List all commands</td></tr>
+      <tr><td><code>status</code></td><td>Readings, setpoint, trim, DAC voltage, temperatures, status tag</td></tr>
+      <tr><td><code>key u d l r s S</code></td><td>Press Up, Down, Left, Right, Select; S = hold Select. Letters can be joined: <code>key dds</code></td></tr>
+      <tr><td><code>wheel 5</code> / <code>wheel -3</code></td><td>Turn the wheel</td></tr>
+      <tr><td><code>log 0 | 1 | 10</code></td><td>Live DATA lines off, 1 per second, 10 per second</td></tr>
+      <tr><td><code>off</code></td><td>Output off now (like the blue button)</td></tr>
+      <tr><td><code>power</code></td><td>Shut down</td></tr>
+      <tr><td><code>dump</code></td><td>Send the last result again</td></tr>
+      <tr><td><code>calv &lt;volts&gt;</code></td><td>Voltage calibration against a multimeter</td></tr>
+      <tr><td><code>cali &lt;amps&gt; [ch]</code></td><td>Current calibration: total, or one channel 1&ndash;3</td></tr>
+      <tr><td><code>calreset</code> / <code>save</code></td><td>Gains back to 1.0 / save settings now (output must be off)</td></tr>
+      <tr><td><code>sim ...</code></td><td>Simulator controls (chapter 10)</td></tr>
+    </tbody>
+  </table>
+  <h2>What the e-load sends</h2>
+  <table class="compact">
+    <thead><tr><th style="width:16%">Line starts with</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>#</code></td><td>A message for people</td></tr>
+      <tr><td><code>STATE</code></td><td>Every state change: time (ms), from, event, to</td></tr>
+      <tr><td><code>DATA</code></td><td>Live readings at the Serial log rate</td></tr>
+      <tr><td><code>RESULT</code></td><td>A finished test: a BEGIN line, one line per point, FIT, SUMMARY, END</td></tr>
+      <tr><td><code>FAULT</code></td><td>A protection trip with the readings at that moment</td></tr>
+    </tbody>
+  </table>
+  <p><b>DATA columns:</b> <code>t_ms, state, mode, V, I, I1, I2, I3, P, T_sink, T_s1, T_s2, T_s3, Tj_est, T_mcu, I_target, I_cmd, trim, dac_V, fan_pct, output, fault</code>. To open the data in Excel, copy the <code>DATA</code> or <code>RESULT</code> lines into a text file, save it as <code>.csv</code>, and open it.</p>
+  <h2>Calibrating against a multimeter</h2>
+  <ol>
+    <li>Run Constant Current at about 1&ndash;2 A with a real DUT.</li>
+    <li>Measure the DUT terminals and type <code>calv 12.003</code> (your reading).</li>
+    <li>Measure the total current and type <code>cali 1.498</code>, or one channel at a time with <code>cali 0.502 2</code>.</li>
+    <li>Return to the menu (saves automatically), or turn the output off and type <code>save</code>.</li>
+  </ol>
+  <p class="small">The current sensors' zero is measured automatically at every start-up and after every fault; calibration only sets the gains.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">10</span>Simulation mode and demos</h1>
+  <p class="lede">With <code>ELOAD_SIMULATION 1</code>, a software model stands in for the PCB. The firmware's outputs (DAC, LOAD_EN, fan PWM) are real and can be measured; only the voltage, current and temperature inputs are simulated.</p>
+  <h2>Simulator commands</h2>
+  <table class="compact">
+    <thead><tr><th style="width:30%">Command</th><th style="width:12%">Default</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>sim</code></td><td></td><td>Show all simulator values and the heatsink temperatures</td></tr>
+      <tr><td><code>sim dut 1</code> / <code>0</code></td><td>0</td><td>Plug in / unplug the simulated DUT</td></tr>
+      <tr><td><code>sim voc 24</code></td><td>12</td><td>DUT open-circuit voltage (V)</td></tr>
+      <tr><td><code>sim rint 1</code></td><td>0.05</td><td>DUT internal resistance (&Omega;)</td></tr>
+      <tr><td><code>sim ilim 2</code></td><td>5</td><td>DUT current limit (A)</td></tr>
+      <tr><td><code>sim ah 0.01</code></td><td>0</td><td>Behave like a battery of this capacity (0 = normal supply)</td></tr>
+      <tr><td><code>sim tamb 40</code></td><td>25</td><td>Room temperature (&deg;C)</td></tr>
+      <tr><td><code>sim speed 100</code></td><td>10</td><td>Heatsinks warm up this many times faster than real life</td></tr>
+      <tr><td><code>sim short 2</code> / <code>sim open 1</code></td><td>0</td><td>Short or open a channel (0 = fix it)</td></tr>
+      <tr><td><code>sim ntc open 3</code> / <code>short</code> / <code>ok</code></td><td>ok</td><td>Break thermistor 1&ndash;3</td></tr>
+    </tbody>
+  </table>
+  <h2>A complete test of the control system</h2>
+  <table class="compact">
+    <thead><tr><th style="width:5%">#</th><th style="width:40%">Do this</th><th>You should see</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>sim dut 1</code>, then Constant Current 1.500 A, Start</td><td>About 11.92 V, 1.500 A, 17.9 W; 0.50 A per channel</td></tr>
+      <tr><td>2</td><td><code>log 1</code></td><td>DATA lines with trim about +0.02 A (correcting the simulated 1.5 % divider error)</td></tr>
+      <tr><td>3</td><td>Multimeter on A2 and D8</td><td>A2 about 1.54 V (the DAC); D8 3.3 V while running, 0 V when paused</td></tr>
+      <tr><td>4</td><td>Turn the wheel; press SELECT twice</td><td>Current follows live; output pauses and resumes</td></tr>
+      <tr><td>5</td><td><code>sim ilim 1</code> while running</td><td>DUT LIMIT, about 0.05 V, 1.000 A, no fault</td></tr>
+      <tr><td>6</td><td>Power limit 30 W, <code>sim voc 24</code>, CC 3 A</td><td>LIMITED at about 1.25 A</td></tr>
+      <tr><td>7</td><td><code>sim rint 1</code>, RIGHT while running</td><td>Sweep graph with Voc 24 V, Rint 1.0 &Omega;</td></tr>
+      <tr><td>8</td><td><code>sim short 2</code></td><td>FAULT: Channel over-current, channel 2</td></tr>
+      <tr><td>9</td><td><code>sim open 1</code> while running</td><td>FAULT: Channel imbalance, channel 1</td></tr>
+      <tr><td>10</td><td><code>sim ntc open 3</code></td><td>FAULT: Temp sensor fault, sensor 3</td></tr>
+      <tr><td>11</td><td><code>sim tamb 90</code>, <code>sim speed 200</code>, CP 60 W</td><td>FAULT: Heatsink over-temp within about a minute</td></tr>
+      <tr><td>12</td><td><code>sim dut 0</code> while running</td><td>CALIBRATE, then the menu</td></tr>
+      <tr><td>13</td><td>Blue button while running</td><td>Output off immediately</td></tr>
+    </tbody>
+  </table>
+  <p class="small">After each fault: undo it (<code>sim short 0</code>, <code>sim open 0</code>, <code>sim ntc ok</code>, <code>sim tamb 25</code>) and hold SELECT.</p>
+  <div class="callout tip"><b class="t">Demo ideas</b>A weak supply's I-V curve: <code>sim rint 1</code> then an I-V sweep. A battery discharge: <code>sim voc 12.6</code>, <code>sim ah 0.01</code>, Load Profile &rarr; Discharge, 3 A, cutoff 10 V &mdash; it finishes in about 10 s and reports about 0.008 Ah.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">11</span>Troubleshooting</h1>
+  <table>
+    <thead><tr><th style="width:32%">Symptom</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Serial monitor shows nothing after re-flashing</td><td>The ST-LINK's USB serial bridge can stop passing data when the board is flashed while the port is open. Quit miniterm (<kbd>Ctrl</kbd>+<kbd>]</kbd>) and start it again; if still silent, unplug and replug the USB. Flash with the serial monitor closed to avoid it.</td></tr>
+      <tr><td>Typing in the terminal goes to PowerShell</td><td>miniterm did not start. Use <code>py -3.12</code> (the Python that has pyserial installed), not plain <code>python</code>.</td></tr>
+      <tr><td>Title bar says NO ENCODER</td><td>The encoder is not answering on I&sup2;C. Check its 3V3, GND, SCL (D15) and SDA (D14). The firmware retries every 2 s and recovers by itself; the console's <code>key</code> command still works meanwhile.</td></tr>
+      <tr><td>"Encoder lost" now and then in the log</td><td>A loose STEMMA cable or jumper. It recovers automatically.</td></tr>
+      <tr><td>"! Large sensor offset at zero" on the menu</td><td>A current sensor read more than about 25 mA with the output off. Check the IMON wiring; on real hardware it may mean a channel is conducting.</td></tr>
+      <tr><td>A fault comes straight back after clearing</td><td>The cause is still there (for example a thermistor still unplugged). Fix it first.</td></tr>
+      <tr><td>The board resets about every second</td><td>The watchdog is resetting it because the program is stuck. Run the debugger (F5 in VS Code) to see where.</td></tr>
+      <tr><td>Settings were not remembered</td><td>They are saved when you return to the menu or shut down. Pulling the power while running loses changes made since.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================================================================= PART 2 -->
+<div class="part">
+  <div class="tag">Part 2</div>
+  <h1>The Code</h1>
+  <p>How the firmware is put together: the two loops, every file and what it owns, the measurement and control maths, protection, the state machine, storage, logging, the simulator, and how to change things without breaking them.</p>
+  <div class="chips"><span>Architecture</span><span>Control loop</span><span>Protection</span><span>State machine</span><span>Configuration</span><span>Testing</span></div>
+</div>
+
+<section class="chapter">
+  <h1><span class="num">12</span>The big picture</h1>
+  <p class="lede">The firmware does two kinds of work at two speeds, and keeps them apart so the slow work can never delay the safety work.</p>
+  <table class="compact">
+    <thead><tr><th style="width:24%"></th><th>Fast loop (control)</th><th>Slow loop (application)</th></tr></thead>
+    <tbody>
+      <tr><td>Runs</td><td>1000 times a second, started by hardware</td><td>As fast as it can in <code>main()</code></td></tr>
+      <tr><td>Where</td><td>Inside an interrupt (the ADC's DMA "done" interrupt)</td><td><code>App_Task()</code> called from <code>while(1)</code></td></tr>
+      <tr><td>Does</td><td>Measure, protect, regulate, drive the DAC and LOAD_EN, fan, automatic tests</td><td>Buttons, state machine, screen, serial commands, logging, saving settings, watchdog</td></tr>
+      <tr><td>Files</td><td><code>control.c</code>, <code>sequencer.c</code>, <code>measure.c</code>, <code>board.c</code></td><td><code>app.c</code>, <code>screens.c</code>, <code>ui.c</code>, <code>console.c</code>, <code>datalog.c</code>, <code>settings.c</code></td></tr>
+    </tbody>
+  </table>
+  <p>An <b>interrupt</b> is a hardware signal that pauses whatever the main program is doing, runs a short function, then lets the main program carry on. Sending a full picture to the display takes about 75 ms; because the control loop runs in an interrupt, it still runs every millisecond during that time.</p>
+  <figure class="diagram"><img src="diagrams/layers.svg" style="width:5.6in"><figcaption>Software layers. Each file only calls the ones below it; only <code>board.c</code> touches the e-load's pins.</figcaption></figure>
+  <p>The two halves talk through a small set of functions. The main loop asks for a snapshot with <code>Control_GetStatus()</code> (copied with interrupts briefly paused, so it is never half-updated) and gives orders with <code>Control_SetMode()</code>, <code>Control_SetSetpoint()</code> and <code>Control_SetOutput()</code>.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">13</span>Project layout and files</h1>
+  <pre>Main/
+  Main.ioc                 CubeMX project (pins and peripherals)
+  CMakeLists.txt           list of source files to compile
+  Core/Inc/eload_config.h  every number from the schematic and the spec
+  Core/Src/main.c          CubeMX setup, then App_Init() and App_Task()
+  Core/Src/stm32g4xx_it.c  interrupt handlers
+  Core/Src/  board.c  sim_load.c  measure.c  control.c  sequencer.c
+             settings.c  app.c  screens.c  ui.c  datalog.c  console.c
+             sharp_lcd.c  seesaw.c  ano_input.c
+  tools/host_sim/          PC test harness
+  docs/                    this guide and the script that builds it</pre>
+  <table>
+    <thead><tr><th style="width:18%">File</th><th>Owns</th></tr></thead>
+    <tbody>
+      <tr><td><code>board.c</code></td><td>The hardware layer. Starts the DAC, fan PWM, ADC with DMA and the 1 kHz timer; turns the 9 ADC results into pin voltages; sets the DAC and LOAD_EN; reads the toggle. Its ADC callback is the 1 kHz tick.</td></tr>
+      <tr><td><code>sim_load.c</code></td><td>The simulated DUT, channels, input capacitor and three heatsinks. Replaces the pin voltages when simulating.</td></tr>
+      <tr><td><code>measure.c</code></td><td>Pin voltages to volts, amps, watts and &deg;C, with zero offsets and calibration gains.</td></tr>
+      <tr><td><code>control.c</code></td><td>The control tick: filtering, protection, mode maths, limits, ramp, trim, output, fan. Holds the shared status.</td></tr>
+      <tr><td><code>sequencer.c</code></td><td>I-V sweep, load profiles and thermal test. Tells the control loop what to draw each millisecond and stores the results.</td></tr>
+      <tr><td><code>settings.c</code></td><td>Settings and calibration in flash, with a CRC-32 checksum.</td></tr>
+      <tr><td><code>app.c</code></td><td>The state machine, button handling and screen scheduling. Feeds the watchdog.</td></tr>
+      <tr><td><code>screens.c</code></td><td>One drawing function per state.</td></tr>
+      <tr><td><code>ui.c</code></td><td>Drawing helpers, the list editor used by every setup screen, and the graph.</td></tr>
+      <tr><td><code>datalog.c</code></td><td>Everything sent to the PC.</td></tr>
+      <tr><td><code>console.c</code></td><td>Typed commands: receive interrupt, line buffer, command table.</td></tr>
+      <tr><td><code>sharp_lcd.c</code></td><td>Display driver: draws into a memory copy of the screen and sends only the lines that changed.</td></tr>
+      <tr><td><code>seesaw.c</code>, <code>ano_input.c</code></td><td>Encoder driver (from EncoderTest): I&sup2;C protocol, then wheel and button events with auto-repeat and long-press.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout amber"><b class="t">The CubeMX rule</b>CubeMX rewrites <code>main.c</code>, <code>stm32g4xx_it.c</code> and the other generated files every time you click Generate. It keeps only text between <code>/* USER CODE BEGIN ... */</code> and <code>/* USER CODE END ... */</code>. All e-load code is in its own files or inside those blocks, so regenerating is safe. Anything typed outside them is lost.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">14</span>Start-up and the main loop</h1>
+  <h2>Start-up, in order</h2>
+  <ol>
+    <li><b>CubeMX code</b> (<code>main.c</code>): clocks to 170 MHz, then <code>MX_GPIO_Init</code>, DMA, ADC1, DAC1, I2C1, SPI1, TIM3, TIM6, IWDG (the watchdog starts counting here), the blue button and the serial port.</li>
+    <li><b><code>App_Init()</code></b> (USER CODE WHILE block):
+      <ol type="a">
+        <li>freeze the watchdog while a debugger has the chip paused</li>
+        <li>load settings from flash (or defaults)</li>
+        <li><code>Control_Init()</code>, then <code>Board_Init()</code> &mdash; from here the control loop ticks 1000 times a second</li>
+        <li><code>Console_Init()</code> (serial receive interrupt)</li>
+        <li>display: clear and draw the boot screen</li>
+        <li>find the encoder (feeding the watchdog around it)</li>
+        <li>print the banner to the PC</li>
+      </ol></li>
+    <li><b><code>App_Task()</code></b> forever.</li>
+  </ol>
+  <h2>One pass of <code>App_Task()</code></h2>
+  <div class="pipe"><span>status snapshot</span><span>serial commands</span><span>posted event</span><span>read encoder</span><span>handle buttons</span><span>fresh snapshot</span><span>check conditions</span><span>redraw if needed</span><span>DATA log</span><span>feed watchdog</span></div>
+  {{CODE:app.c:App_Task}}
+  <p>The watchdog is fed only when the ADC sample counter has moved since last time. So if <i>either</i> loop stops (the main loop hangs, or the 1 kHz interrupt stops), the chip resets within about a second, and the PCB's enable circuit turns the load off during the reset.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">15</span>The 1 ms control tick</h1>
+  <p class="lede">Every millisecond TIM6 starts the ADC; nine conversions later the DMA "done" interrupt calls <code>Control_Tick()</code>.</p>
+  <figure class="diagram"><img src="diagrams/tick.svg" style="width:6.6in"></figure>
+  {{CODE:control.c:Control_Tick}}
+  <table class="compact">
+    <thead><tr><th style="width:18%">Step</th><th>What happens</th></tr></thead>
+    <tbody>
+      <tr><td>Simulate</td><td>In simulation, advance the model by 1 ms using the real DAC and LOAD_EN values.</td></tr>
+      <tr><td>Measure</td><td>Read the 9 results as pin voltages (<code>Board_ReadAnalog</code>), convert to real units (<code>Measure_Convert</code>), update the smoothed copy for the display.</td></tr>
+      <tr><td>Junction estimate</td><td>For each channel: its heatsink + its power &times; 0.52 &deg;C/W; keep the hottest.</td></tr>
+      <tr><td>Zero</td><td>During CALIBRATE: average the current monitors with the output off.</td></tr>
+      <tr><td>Protect</td><td>Twelve checks (chapter 18). A trip turns the output off immediately.</td></tr>
+      <tr><td>Regulate</td><td>Mode target &rarr; limits &rarr; ramp &rarr; trim &rarr; DAC and LOAD_EN (chapter 17).</td></tr>
+      <tr><td>Fan</td><td>Every 100 ms (always 100 % while the fan is hard-wired).</td></tr>
+    </tbody>
+  </table>
+  <p><b>Timing budget:</b> one ADC scan takes about 0.35 ms, and the control code a small fraction of the rest, so each tick finishes well before the next.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">16</span>Measurement</h1>
+  <p class="lede"><code>measure.c</code> turns the nine pin voltages into the numbers everything else uses.</p>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Quantity</th><th>Formula</th></tr></thead>
+    <tbody>
+      <tr><td>3.3 V supply (VDDA)</td><td>3.0 V &times; factory VREFINT reading &divide; measured VREFINT (so the exact supply is known, not assumed)</td></tr>
+      <tr><td>Pin voltage</td><td>ADC sum (16 readings, 0&ndash;65520) &divide; 65520 &times; VDDA</td></tr>
+      <tr><td>DUT voltage</td><td>(VMON pin &divide; 0.0991) &times; voltage gain + offset</td></tr>
+      <tr><td>Channel current</td><td>(IMON pin &minus; zero reading) &divide; 2.01 &times; that channel's gain</td></tr>
+      <tr><td>Total current, power</td><td>Sum of the three channels; V &times; I</td></tr>
+      <tr><td>Heatsink temperature</td><td>R = 10 k&Omega; &times; V &divide; (VDDA &minus; V), then 1/T = 1/298.15 + ln(R / 10 k&Omega;) / 3950</td></tr>
+      <tr><td>Chip temperature</td><td>From the factory 30 &deg;C and 130 &deg;C calibration points</td></tr>
+    </tbody>
+  </table>
+  {{CODE:measure.c:Measure_Convert}}
+  <p>A thermistor reading within 2 % of 0 V or 3.3 V means a broken or shorted wire, not a temperature. When <code>N_NTC</code> is 3, each heatsink is read separately; <code>t_sink</code> is always the hottest one, and that is what protection, the power limit and the thermal test use.</p>
+  <p><b>Two copies of every reading</b> are kept: <code>fast</code> (the latest 1 ms sample, used by protection so it reacts quickly) and <code>avg</code> (smoothed over about 0.1 s, used by the display, the log and slower checks).</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">17</span>Regulation</h1>
+  <p class="lede">Each tick, <code>regulate()</code> turns "what the mode wants" into a DAC voltage.</p>
+  <ol>
+    <li><b>Target from the mode</b> (or the running test): CC = setpoint, CP = watts &divide; V, CR = V &divide; ohms. V is lightly smoothed and never taken below 0.5 V, so CP cannot divide by nearly zero.</li>
+    <li><b>Limits</b> (<code>apply_limits</code>): never more than 3 A, the power limit, or the <b>thermal limit</b>: each MOSFET may dissipate at most (125 &minus; 5 &minus; hottest heatsink &deg;C) &divide; 0.52 watts. As the heatsinks warm, the allowed power falls, keeping the estimated junction at or below 120 &deg;C. If the target is cut back, the screen shows LIMITED.</li>
+    <li><b>Ramp:</b> the command moves towards the target at no more than 10 A/s (0.01 A per tick).</li>
+    <li><b>Trim:</b> the measured current is compared with the command and a slowly growing correction (up to &plusmn;0.3 A) is added until they match. This cancels resistor tolerances, the DAC's error and op-amp offsets. It freezes when the DUT cannot keep up.</li>
+    <li><b>Output:</b> DAC = (command + trim) &times; 1.013 V/A, then LOAD_EN high. When the output is off, LOAD_EN goes low first, then the DAC goes to 0.</li>
+  </ol>
+  {{CODE:control.c:apply_limits}}
+  <div class="callout"><b class="t">Worked example: CC 1.5 A from a 12 V supply</b>Target 1.5 A &rarr; no limit applies &rarr; ramps up in 0.15 s &rarr; DAC = 1.5 &times; 1.013 = 1.52 V. The simulated divider is 1.5 % low, so the measured current is about 1.478 A; the trim grows to about +0.02 A over half a second, the DAC settles near 1.54 V, and the measured current reads 1.500 A.</div>
+  <p><b>Under-voltage cutoff:</b> if <i>UV cutoff</i> is set and the DUT stays below it for 0.2 s, the output turns off and <code>cutoff_hit</code> is set (screen: CUTOFF). A Discharge profile counts this as finishing normally.</p>
+  <p><b>DUT limit:</b> if the command is above 0.05 A but the voltage is under 0.5 V and the current is under 80 % of the command for 50 ms, <code>dut_limited</code> is set (screen: DUT LIMIT). It is not a fault.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">18</span>Protection</h1>
+  <p class="lede">Every check uses the same helper: a condition only counts once it has been true for a number of consecutive milliseconds, so one noisy reading never trips anything.</p>
+  {{CODE:control.c:persist}}
+  <table class="compact">
+    <thead><tr><th style="width:24%">Check</th><th style="width:40%">Condition (code)</th><th>Time</th></tr></thead>
+    <tbody>
+      <tr><td>Over-voltage</td><td><code>fast.v &gt; V_TRIP</code></td><td><code>OV_TRIP_MS</code> 10</td></tr>
+      <tr><td>Over-current</td><td><code>fast.i &gt; I_MAX &times; 1.1</code></td><td><code>OC_TRIP_MS</code> 5</td></tr>
+      <tr><td>Channel over-current</td><td>any <code>i_ch &gt; I_CH_TRIP</code></td><td>5</td></tr>
+      <tr><td>Over-power</td><td><code>fast.p &gt; power limit &times; 1.1</code></td><td><code>OP_TRIP_MS</code> 100</td></tr>
+      <tr><td>Channel over-power</td><td>any <code>V &times; i_ch &gt; P_CH_MAX &times; 1.15</code></td><td>100</td></tr>
+      <tr><td>Temp sensor</td><td>any fitted NTC open/shorted</td><td><code>OT_TRIP_MS</code> 500</td></tr>
+      <tr><td>Heatsink over-temp</td><td>hottest <code>&gt; T_SINK_TRIP_C</code></td><td>500</td></tr>
+      <tr><td>MOSFET over-temp</td><td><code>tj_est &gt; TJ_MAX_C</code></td><td>500</td></tr>
+      <tr><td>Current while off</td><td>LOAD_EN low and <code>i &gt; UNCMD_CURRENT_A</code></td><td><code>UNCMD_TRIP_MS</code> 100</td></tr>
+      <tr><td>Current too high</td><td>settled and <code>i &gt; 1.1 &times; cmd + REG_MARGIN_A</code></td><td><code>REG_TRIP_MS</code> 300</td></tr>
+      <tr><td>No current</td><td>settled, cmd &gt; 0.1 A, V &gt; 2 V, <code>i &lt; cmd / 2</code></td><td><code>NOCUR_TRIP_MS</code> 1000</td></tr>
+      <tr><td>Channel imbalance</td><td>I &gt; 0.3 A and a channel off its share by &gt; margin</td><td><code>IMBAL_TRIP_MS</code> 1000</td></tr>
+    </tbody>
+  </table>
+  <p>"Settled" means the ramp has reached the target for at least 200 ms, so the checks never fire during a deliberate change. A trip calls <code>trip()</code>: output off (<code>Board_KillOutput</code>), the fault code, reading and channel are latched, and any running test is stopped. Only <code>Control_ClearFault()</code> (hold SELECT in FAULT) unlatches it.</p>
+  {{CODE:board.c:Board_KillOutput}}
+</section>
+
+<section class="chapter">
+  <h1><span class="num">19</span>The state machine</h1>
+  <p class="lede"><code>app.c</code> is the C version of the week-6 diagram, with FAULT and SETTINGS added. At any moment the e-load is in exactly one state; events move it between states.</p>
+  <figure class="diagram"><img src="diagrams/states.svg" style="width:6.6in"><figcaption>Dashed arrows are EXIT (back one level). FAULT can be reached from every state except BOOT and SHUTDOWN.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1>The state machine <span class="small">(continued)</span></h1>
+  <p>The whole transition table is one function. Any event not listed for a state is ignored.</p>
+  {{CODE:app.c:next_state}}
+  <h3>What each state does when it starts (<code>on_enter</code>)</h3>
+  <table class="compact">
+    <thead><tr><th style="width:24%">State</th><th>On entry</th></tr></thead>
+    <tbody>
+      <tr><td>CALIBRATE</td><td>Stop any test, output off, start averaging the current monitors</td></tr>
+      <tr><td>MENU</td><td>Output off, stop any test, save settings if they changed</td></tr>
+      <tr><td>SETUP / SETTINGS</td><td>Build the list of values for the editor</td></tr>
+      <tr><td>WAIT_FOR_LOAD</td><td>Output off, set the mode and setpoint ready</td></tr>
+      <tr><td>RUNNING</td><td>CC/CP/CR: output on. Profile / Thermal: output on and start the test</td></tr>
+      <tr><td>SAMPLING</td><td>Output on, start the I-V sweep</td></tr>
+      <tr><td>SHOW_GRAPH</td><td>Output off, send the result to the PC</td></tr>
+      <tr><td>FAULT</td><td>Output off, send the FAULT line</td></tr>
+      <tr><td>SHUTDOWN</td><td>Output off, save settings</td></tr>
+    </tbody>
+  </table>
+  <h3>Events from the hardware (<code>check_conditions</code>)</h3>
+  <ul>
+    <li><b>FAULT</b> &mdash; the control loop latched a fault.</li>
+    <li><b>LOAD_CONNECTED</b> &mdash; average voltage &gt; 1 V for 500 ms.</li>
+    <li><b>LOAD_DISCONNECTED</b> &mdash; voltage &lt; 1 V and current &lt; 0.02 A for 500 ms (RUNNING, SAMPLING).</li>
+    <li><b>SWEEP_DONE / SEQ_DONE</b> &mdash; the sequencer finished or stopped.</li>
+    <li><b>BOOT_DONE / CAL_DONE</b> &mdash; timers and the zeroing finishing.</li>
+    <li><b>POWER_OFF</b> &mdash; the toggle (if fitted), the menu, or the <code>power</code> command.</li>
+  </ul>
+  <p>Every transition is printed as a <code>STATE</code> line, which makes the serial log a complete record of what the e-load did.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">20</span>The automatic tests</h1>
+  <p class="lede"><code>sequencer.c</code> runs inside the control tick. Each millisecond it returns a request: "draw this many amps" (or watts, for the thermal test). The control loop applies its normal limits and protection on top.</p>
+  {{CODE:sequencer.c:sweep_tick}}
+  <h3>Adding a new load profile</h3>
+  <p>Profiles are tables of steps at the top of <code>sequencer.c</code>. Each step is <i>from</i> and <i>to</i> as fractions of the peak current, and a duration in milliseconds (0 = hold until the UV cutoff). Add a table and one line to <code>profiles[]</code>; it appears in the Profile choice automatically.</p>
+  <pre>static const ProfileStep steps_mine[] =
+{
+  { 0.0f, 1.0f, 10000U },   /* ramp 0 -> peak over 10 s */
+  { 1.0f, 1.0f,  5000U },   /* hold peak 5 s */
+};
+...
+  { "Mine", steps_mine, (uint8_t)(sizeof(steps_mine) / sizeof(steps_mine[0])) },</pre>
+  <h3>The fits</h3>
+  <p>When a test finishes, a least-squares straight line <i>y = a + b&middot;x</i> is fitted to its points. For a sweep, a = Voc and &minus;b = Rint. For the thermal test, b &times; 3 is the heatsink resistance (each heatsink gets a third of the power) and the maximum power is 3 &times; (125 &minus; 40) &divide; (Rsink + 0.52).</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">21</span>Display, encoder and screens</h1>
+  <h2>The display driver</h2>
+  <p>The Sharp memory LCD is 400 &times; 240 black-and-white pixels and keeps its picture without refreshing. The driver keeps a 12 KB copy of the screen in RAM; drawing functions change that copy, and <code>SharpLCD_Refresh()</code> sends only the lines that differ from what the panel already shows. A full screen takes about 75 ms at 1.33 MHz; a few changed numbers take a few milliseconds. When nothing changed it just flips VCOM, which the panel needs at least once a second to avoid damage.</p>
+  <h2>The encoder</h2>
+  <p>The ANO board's helper chip counts the wheel and watches the buttons; the STM32 reads it over I&sup2;C (address 0x49). Its INT pin (D2) pulls low on any change, so the firmware only reads it when something happened, every 20 ms while a button is held (for auto-repeat and long-press), or every 200 ms as a fallback. <code>ano_input.c</code> turns readings into events: wheel clicks, presses with auto-repeat, short SELECT and long (1 s) SELECT.</p>
+  <h2>Screens</h2>
+  <p><code>screens.c</code> has one drawing function per state and makes no decisions. <code>app.c</code> redraws when something changes, or every 250 ms on screens with live numbers. Each redraw clears the RAM copy and draws the whole screen; the partial refresh means only the changed lines go to the panel.</p>
+  <h2>The list editor</h2>
+  <p>Every setup screen and the Settings screen are a list of <code>Param</code> entries handled by one editor in <code>ui.c</code>. Adding a new setting is one line:</p>
+  <pre>ADD_FLOAT("UV cutoff", &amp;s-&gt;uv_cutoff_v, 0.0f, V_MAX, 0.1f, 2, "V");
+/*         label        variable        min   max   step decimals unit */</pre>
+  <p>Kinds: <code>PARAM_FLOAT</code>, <code>PARAM_U16</code>, <code>PARAM_CHOICE</code> (named options) and <code>PARAM_ACTION</code> (a button row such as <i>Start &gt;</i>).</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">22</span>Settings storage</h1>
+  <p class="lede"><code>settings.c</code> keeps one <code>Settings</code> structure in RAM and a copy in the last page of flash.</p>
+  <ul>
+    <li><b>Where:</b> the last 2 KB page (bank 2, page 127, address 0x0807F800) in the chip's default dual-bank layout; the code also handles the single-bank layout.</li>
+    <li><b>Format:</b> a header (magic word "ELOD", version, size), the settings, and a CRC-32 checksum, padded to a multiple of 8 bytes because flash is written 64 bits at a time.</li>
+    <li><b>Loading:</b> at boot. A wrong magic, version, size or checksum, or obviously silly values, means the defaults are used.</li>
+    <li><b>Saving:</b> on entering MENU and SHUTDOWN, only if something changed, and only with the output off. On this chip the erase does not stall the control loop (the program runs from bank 1, settings live in bank 2).</li>
+    <li><b>Safety check:</b> it refuses to write if the program itself ever grows into that page.</li>
+  </ul>
+  <p>What is stored: voltage and per-channel current calibration gains; the last CC, CP and CR values; sweep, profile and thermal-test settings; UV cutoff, power limit, log rate, fan mode and trim. If you add a field, increase <code>SETTINGS_VERSION</code> in <code>settings.c</code> so old data is not misread.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">23</span>Serial console and logging</h1>
+  <h2>Receiving commands</h2>
+  <p>The serial port (LPUART1, through the ST-LINK) raises an interrupt for every received byte. <code>Console_UartIrq()</code> puts it in a 128-byte ring buffer; <code>Console_Task()</code> in the main loop builds a line and runs the command at Enter. Backspace works; arrow and Delete key codes are ignored. Typed key presses (<code>key dds</code>) are queued and handled one per main-loop pass, exactly as if they came from the encoder.</p>
+  {{CODE:console.c:Console_UartIrq}}
+  <h2>Sending</h2>
+  <p>Everything is plain <code>printf</code>, sent one character at a time by ST's board library at 115200 baud (about 87 &micro;s per character). That is fine for the main loop; nothing in the control interrupt ever prints. Floating-point <code>printf</code> needs the <code>-u _printf_float</code> link option, which is in <code>CMakeLists.txt</code>.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">24</span>The simulator</h1>
+  <p class="lede"><code>sim_load.c</code> lets every part of the firmware run before the PCB exists.</p>
+  <ul>
+    <li><b>The DUT:</b> a voltage source with internal resistance and a current limit. In current limit it behaves like a real bench supply: it holds the limit and its voltage settles where the fully-on MOSFETs pass exactly that current. It can also act as a battery that sags as it empties.</li>
+    <li><b>The channels:</b> each follows the real DAC and LOAD_EN outputs with its own small gain error and current-monitor offset, plus a 1.5 % divider error, so calibration and trim have real work to do.</li>
+    <li><b>The input capacitor and divider:</b> after unplugging, the voltage dies away over time instead of instantly.</li>
+    <li><b>Three heatsinks:</b> warmed by each MOSFET's power, cooled through 2.8 &deg;C/W (better with the fan), with one thermistor each.</li>
+    <li><b>Noise</b> on every reading, and fault injection (shorted or open channel, broken thermistor).</li>
+  </ul>
+  <p>The model produces <i>pin voltages</i>, not finished numbers, so the real measurement, protection and control code is exercised exactly as on hardware. Switching to the PCB is one line: <code>ELOAD_SIMULATION 0</code>.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">25</span>Configuration reference</h1>
+  <p class="lede">Every number that comes from the schematic or the specification lives in <code>Core/Inc/eload_config.h</code>. Change it there and every file follows. This table is generated from the file itself.</p>
+  {{CONFIG_TABLE}}
+</section>
+
+<section class="chapter">
+  <h1><span class="num">26</span>Making changes safely</h1>
+  <table>
+    <thead><tr><th style="width:30%">To change</th><th>Do this</th></tr></thead>
+    <tbody>
+      <tr><td>A limit, timing or resistor value</td><td>Edit <code>eload_config.h</code> only.</td></tr>
+      <tr><td>Switch to the real PCB</td><td><code>ELOAD_SIMULATION 0</code>; check every scaling value against the final schematic; calibrate (chapter 9).</td></tr>
+      <tr><td>Only one thermistor fitted</td><td><code>N_NTC 1U</code>. NTC2/NTC3 are then ignored.</td></tr>
+      <tr><td>Toggle wired to D4</td><td><code>ELOAD_TOGGLE_FITTED 1</code>.</td></tr>
+      <tr><td>Fan driver on D9</td><td><code>ELOAD_FAN_FITTED 1</code>; the fan curve and the Fan setting appear.</td></tr>
+      <tr><td>Add a source file</td><td>Add it to <code>CMakeLists.txt</code> under "Add user sources here".</td></tr>
+      <tr><td>Change CubeMX settings</td><td>Edit <code>Main.ioc</code> in CubeMX and Generate. Keep code inside USER CODE blocks.</td></tr>
+      <tr><td>ADC channel order</td><td>Also change the <code>RANK_...</code> list at the top of <code>board.c</code>.</td></tr>
+      <tr><td>TIM6 speed</td><td>Also change <code>CTRL_RATE_HZ</code>; all "ms" timers count control ticks.</td></tr>
+      <tr><td>Add a fault</td><td>Add it to <code>FaultCode</code> (control.h) and <code>fault_names</code>, then a check in <code>protect()</code>.</td></tr>
+      <tr><td>Add a setting</td><td>Add a field to <code>Settings</code>, a default in <code>Settings_SetDefaults</code>, an <code>ADD_...</code> line in <code>build_settings_params</code>, and bump <code>SETTINGS_VERSION</code>.</td></tr>
+      <tr><td>Add a load profile</td><td>See chapter 20.</td></tr>
+      <tr><td>Rebuild this guide</td><td><code>python docs/build_guide.py</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">27</span>Testing on a PC</h1>
+  <p class="lede"><code>tools/host_sim</code> compiles the real firmware files for Windows, with small stand-ins for the STM32 hardware, and runs scripted tests in minutes without a Nucleo.</p>
+  <pre class="cmd">powershell -ExecutionPolicy Bypass -File tools\host_sim\run_tests.ps1</pre>
+  <ul>
+    <li>Needs the 32-bit MinGW compiler at <code>C:\MinGW\bin\gcc.exe</code>.</li>
+    <li>Test scripts are plain text in <code>tools/host_sim/tests/</code>: <code>send</code> a console command, <code>run</code> some milliseconds, <code>run_until</code> a state, <code>expect</code> a state or fault, <code>near</code> a value within a tolerance, <code>shot</code> a screenshot.</li>
+    <li>The stand-in display decodes the real SPI bytes back into a picture, so every screenshot in Part 1 is exactly what the firmware sent.</li>
+    <li>It also checks the display protocol, that the watchdog is fed every millisecond, and that flash is written correctly.</li>
+  </ul>
+  <h3>What the 102 checks cover</h3>
+  <p>Boot to menu; editing values; CC at 1 A, 0.1 A and 3 A (current within 2 % of the simulator's true value); pause/resume; the blue button; DUT limit; CP and CR accuracy; the power limit; the I-V sweep fit; every fault type and clearing it; three thermistors and naming a broken one; unplugging while running; staircase and discharge profiles (amp-hours); the thermal test; settings surviving a save and reload; Settings and shutdown screens.</p>
+</section>
+
+<!-- ======================================================================= PART 3 -->
+<div class="part">
+  <div class="tag">Part 3</div>
+  <h1>The Hardware</h1>
+  <p>Pins and wiring, the circuits the firmware talks to and how their numbers turn into the scaling constants, the PCB, the thermal design, and every microcontroller setting with the reason it was chosen.</p>
+  <div class="chips"><span>Pinout</span><span>J1 header</span><span>Load channel</span><span>Sensing</span><span>PCB</span><span>Thermal</span><span>CubeMX</span></div>
+</div>
+
+<section class="chapter">
+  <h1><span class="num">29</span>System overview</h1>
+  <figure class="diagram"><img src="diagrams/system.svg" style="width:6.7in"><figcaption>Signal and power flow. Load current (orange) flows from the DUT through the three channels; the Nucleo sets the current and measures everything.</figcaption></figure>
+  <figure><img src="img/sch_overview.png" style="width:6.5in"><figcaption>Ian's KiCad top sheet (week 7): input and fuse, VMON divider, J1 header, setpoint and enable circuit, thermistor, and the three channel sheets.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">30</span>Nucleo pinout</h1>
+  <p class="lede">Every pin the firmware uses. "Label" is the name given in CubeMX, which becomes <code>LABEL_Pin</code> / <code>LABEL_GPIO_Port</code> in <code>main.h</code>.</p>
+  <table class="compact">
+    <thead><tr><th>Nucleo pin</th><th>Chip pin</th><th>CubeMX function</th><th>Label</th><th>Dir.</th><th>Connects to</th></tr></thead>
+    <tbody>
+      <tr><td>A0</td><td>PA0</td><td>ADC1_IN1</td><td>VMON</td><td>in</td><td>J1-6 DUT voltage</td></tr>
+      <tr><td>A1</td><td>PA1</td><td>ADC1_IN2</td><td>IMON1</td><td>in</td><td>J1-7 channel 1 current</td></tr>
+      <tr><td>A2</td><td>PA4</td><td>DAC1_OUT1</td><td>SET_NUC</td><td>out</td><td>J1-4 current setpoint</td></tr>
+      <tr><td>A3</td><td>PB0</td><td>ADC1_IN15</td><td>IMON2</td><td>in</td><td>J1-8 channel 2 current</td></tr>
+      <tr><td>A4</td><td>PC1</td><td>ADC1_IN7</td><td>IMON3</td><td>in</td><td>J1-9 channel 3 current</td></tr>
+      <tr><td>A5</td><td>PC0</td><td>ADC1_IN6</td><td>NTC1</td><td>in</td><td>J1-10 heatsink 1</td></tr>
+      <tr><td>Morpho</td><td>PC2</td><td>ADC1_IN8</td><td>NTC2</td><td>in</td><td>J1-11 heatsink 2</td></tr>
+      <tr><td>Morpho</td><td>PC3</td><td>ADC1_IN9</td><td>NTC3</td><td>in</td><td>J1-12 heatsink 3</td></tr>
+      <tr><td>D2</td><td>PA10</td><td>GPIO_EXTI10</td><td>ENC_INT</td><td>in</td><td>Encoder INT (falling edge, pull-up)</td></tr>
+      <tr><td>D4</td><td>PB5</td><td>GPIO_Input</td><td>PWR_SW</td><td>in</td><td>ON/OFF toggle to GND (pull-up), when fitted</td></tr>
+      <tr><td>D8</td><td>PA9</td><td>GPIO_Output</td><td>LOAD_EN</td><td>out</td><td>J1-5 enable (starts low, pull-down)</td></tr>
+      <tr><td>D9</td><td>PC7</td><td>TIM3_CH2</td><td>FAN_PWM</td><td>out</td><td>Fan driver, when fitted (25 kHz)</td></tr>
+      <tr><td>D10</td><td>PB6</td><td>GPIO_Output</td><td>LCD_CS</td><td>out</td><td>Display CS (active high)</td></tr>
+      <tr><td>D11</td><td>PA7</td><td>SPI1_MOSI</td><td>LCD_DI</td><td>out</td><td>Display DI</td></tr>
+      <tr><td>D13</td><td>PA5</td><td>SPI1_SCK</td><td>LCD_CLK</td><td>out</td><td>Display CLK</td></tr>
+      <tr><td>D14</td><td>PB9</td><td>I2C1_SDA</td><td>ENC_SDA</td><td>i/o</td><td>Encoder SDA</td></tr>
+      <tr><td>D15</td><td>PB8</td><td>I2C1_SCL</td><td>ENC_SCL</td><td>out</td><td>Encoder SCL</td></tr>
+      <tr><td>3V3</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>J1-3 (thermistor dividers), encoder VIN</td></tr>
+      <tr><td>5V</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>Display VIN</td></tr>
+      <tr><td>GND</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>J1-1, J1-2, display, encoder, toggle</td></tr>
+    </tbody>
+  </table>
+  <h3>Used on the board itself (no wiring needed)</h3>
+  <table class="compact">
+    <thead><tr><th>Chip pin</th><th>Function</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>PA2 / PA3</td><td>LPUART1 TX / RX</td><td>ST-LINK virtual COM port (serial console)</td></tr>
+      <tr><td>PC13</td><td>GPIO_EXTI13</td><td>Blue user button (emergency off)</td></tr>
+      <tr><td>PA13 / PA14 / PB3</td><td>SWDIO / SWCLK / SWO</td><td>ST-LINK programming and debugging</td></tr>
+      <tr><td>PF0 / PF1, PC14 / PC15</td><td>Oscillator pins</td><td>Board clocks</td></tr>
+    </tbody>
+  </table>
+  <div class="callout amber"><b class="t">PC2 and PC3 are on the long morpho header</b>Arduino A0&ndash;A5 are all in use, so the second and third thermistors use PC2 and PC3, which ADC1 can read. On many Nucleo-64 boards these are CN7 pins 35 and 37; confirm against the morpho table in ST's UM2505 manual (or the board's silkscreen) before wiring.</div>
+  <div class="callout"><b class="t">Free pins</b>Spare pins ADC1 can also read: PB1 (IN12), PB11 (IN14), PB12 (IN11), PB14 (IN5). D12 (PA6) and PC4/PC5 can only be read by ADC2.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">31</span>The J1 header</h1>
+  <p class="lede">Ian's PCB brings every signal the firmware needs to a single 14-pin header (week 8 layout).</p>
+  <table>
+    <thead><tr><th style="width:10%">J1 pin</th><th style="width:20%">Signal</th><th style="width:16%">Nucleo</th><th>What it carries</th></tr></thead>
+    <tbody>
+      <tr><td>1, 2</td><td>GND</td><td>GND</td><td>Ground reference</td></tr>
+      <tr><td>3</td><td>3V3</td><td>3V3</td><td>Supply for the three thermistor dividers (same supply the ADC uses, so supply changes cancel out)</td></tr>
+      <tr><td>4</td><td>SET_NUC</td><td>A2 (PA4)</td><td>Current setpoint from the DAC, through JP1 to the divider</td></tr>
+      <tr><td>5</td><td>LOAD_EN</td><td>D8 (PA9)</td><td>High = load allowed on; low or floating = setpoint clamped to 0</td></tr>
+      <tr><td>6</td><td>VMON</td><td>A0 (PA0)</td><td>DUT voltage &times; 0.0991, filtered</td></tr>
+      <tr><td>7, 8, 9</td><td>IMON1&ndash;3</td><td>A1, A3, A4</td><td>Channel currents, 2.01 V per amp, filtered</td></tr>
+      <tr><td>10, 11, 12</td><td>NTC1&ndash;3</td><td>A5, PC2, PC3</td><td>Heatsink thermistor dividers, filtered</td></tr>
+      <tr><td>13, 14</td><td>&ndash;</td><td>&ndash;</td><td>Not connected</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Pin 5's label on the week 8 layout image was too small to read; it is assumed unchanged from week 7.</p>
+  <figure><img src="img/sch_setpoint.png" style="width:6.2in"><figcaption>Week 7 schematic, block 3: the J1 header (12 pins at that time), JP1 setpoint source, the 29.4k/1k divider, and the Q5/Q4 enable clamp.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">32</span>Display and encoder wiring</h1>
+  <h2>Sharp 2.7" memory LCD (Adafruit 4694)</h2>
+  <table class="compact">
+    <thead><tr><th>Display pin</th><th>Nucleo</th><th>Chip pin</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>VIN</td><td>5V</td><td>&ndash;</td><td></td></tr>
+      <tr><td>GND</td><td>GND</td><td>&ndash;</td><td></td></tr>
+      <tr><td>CLK</td><td>D13</td><td>PA5</td><td>SPI1 clock</td></tr>
+      <tr><td>DI</td><td>D11</td><td>PA7</td><td>SPI1 data out</td></tr>
+      <tr><td>CS</td><td>D10</td><td>PB6</td><td>Chip select, <b>active high</b> (driven by the code)</td></tr>
+      <tr><td>3V3, EMD, DISP, EIN</td><td>&ndash;</td><td>&ndash;</td><td>Leave unconnected (the board pulls DISP high)</td></tr>
+    </tbody>
+  </table>
+  <h2>ANO rotary encoder (Adafruit 5740)</h2>
+  <table class="compact">
+    <thead><tr><th>Encoder pin</th><th>Nucleo</th><th>Chip pin</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>VIN</td><td><b>3V3</b></td><td>&ndash;</td><td>Not 5V: its I&sup2;C pull-ups connect to VIN</td></tr>
+      <tr><td>GND</td><td>GND</td><td>&ndash;</td><td></td></tr>
+      <tr><td>SCL</td><td>D15</td><td>PB8</td><td>STEMMA QT yellow</td></tr>
+      <tr><td>SDA</td><td>D14</td><td>PB9</td><td>STEMMA QT blue</td></tr>
+      <tr><td>INT</td><td>D2</td><td>PA10</td><td>Separate jumper wire (not in the STEMMA cable)</td></tr>
+    </tbody>
+  </table>
+  <p class="small">PB8 is also the chip's BOOT0 pin; this board's option bytes ignore it at start-up, so it is safe for I&sup2;C.</p>
+  <h2>Optional</h2>
+  <table class="compact">
+    <thead><tr><th>Part</th><th>Wiring</th></tr></thead>
+    <tbody>
+      <tr><td>ON/OFF toggle (C&amp;K 7101)</td><td>Common to GND, one outer pin to D4. Closed = ON. Then set <code>ELOAD_TOGGLE_FITTED 1</code>.</td></tr>
+      <tr><td>Fan driver</td><td>D9 &rarr; 100 &Omega; &rarr; 2N7000 gate (10 k&Omega; gate to GND); fan between +12 V and the drain; 1N4148 across the fan (stripe to +12 V). Then <code>ELOAD_FAN_FITTED 1</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">33</span>The load channel</h1>
+  <p class="lede">Three identical channels share the load. Each is a closed loop that forces the current through its shunt to match the setpoint voltage.</p>
+  <figure><img src="img/sch_channel.png" style="width:6.4in"><figcaption>One channel (week 7): U1A error amplifier, Q1 linear MOSFET, RS1 0.1 &Omega; shunt, and U1B current-monitor amplifier.</figcaption></figure>
+  <h2>How it works</h2>
+  <ul>
+    <li><b>U1A</b> (half of an OPA2188) compares SET_IN with the shunt voltage (SRC) and drives the MOSFET gate through R4 (220 &Omega;) until they are equal. Rf1 (1 k&Omega;) and Ccfl1 (100 nF) keep the loop stable.</li>
+    <li>So each channel's current is <b>I = SET_IN &divide; 0.1 &Omega;</b>. The firmware never closes this fast loop itself; it only sets SET_IN.</li>
+    <li><b>Q1</b> (IXTH75N10L2, a MOSFET built for linear operation) drops the rest of the DUT voltage and turns it into heat. R9 (47 k&Omega;) holds the gate off when nothing drives it.</li>
+    <li><b>U1B</b> amplifies the shunt voltage by 1 + R15/R12 = <b>20.1</b>, and R21/Cf1 (10 k&Omega;, 100 nF) filter it. IMON = I &times; 0.1 &times; 20.1 = <b>2.01 V per amp</b>, so the ADC reads up to about 1.64 A per channel.</li>
+  </ul>
+  <h2>Resolution at the low end</h2>
+  <p>At 0.1 A total, each channel carries 33 mA: 3.3 mV on the shunt and 67 mV at IMON. One raw ADC step is 0.8 mV; with 16&times; oversampling the firmware resolves about 0.1 mA per channel. Ashley's worst-case error estimate (0.75 % op-amp offset + 1 % shunt tolerance) is mostly removed by the firmware: zeroing at start-up cancels U1B's offset, the trim cancels U1A's offset and the DAC error, and per-channel calibration (<code>cali &lt;A&gt; &lt;ch&gt;</code>) cancels the shunt tolerance.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">34</span>Setpoint and enable</h1>
+  <h2>From DAC to SET_IN</h2>
+  <p>The DAC on A2 (0 to 3.3 V) goes through JP1 to a <b>29.4 k&Omega; / 1 k&Omega; divider</b> (R20, R27), filtered by Cs1 (100 nF), giving SET_IN, which feeds all three channels.</p>
+  <div class="callout"><b class="t">The scaling, step by step</b>1 A total &divide; 3 channels = 0.333 A per channel &rarr; &times; 0.1 &Omega; = 33.3 mV at SET_IN &rarr; &times; 30.4 = <b>1.013 V from the DAC</b>. At 3.3 V the DAC can ask for about 3.26 A total.</div>
+  <p><b>JP1</b> selects the setpoint source: the Nucleo's DAC, or the RV1 potentiometer (for testing the board without firmware; the pot can ask for more than 3 A).</p>
+  <h2>The enable clamp</h2>
+  <p>Q4 (2N7000) sits across SET_IN. Q5 inverts LOAD_EN: when LOAD_EN is low or floating (R19 100 k&Omega; pull-down), Q5 is off, R30 pulls Q4's gate to 12 V, Q4 shorts SET_IN to ground and every channel turns off. Only when the firmware drives LOAD_EN high does the setpoint reach the channels. A reset, crash or unplugged Nucleo therefore turns the load off in hardware. <b>JP2</b> overrides this (always enabled) and must not be fitted in normal use; the firmware's "Current while off" fault catches it.</p>
+  <h2>The DAC's low-end limit</h2>
+  <p>With its output buffer on (needed to drive the divider), the DAC cannot go much below about 0.2 V, which is about <b>0.2 A total</b>. The specification's 0.1 A minimum needs a hardware change (a larger divider, or running fewer channels at low current). The buffer cannot simply be turned off: its 10&ndash;15 k&Omega; internal resistance against the 30 k&Omega; divider would cap the current near 2.3 A.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">35</span>Voltage and temperature sensing</h1>
+  <h2>DUT voltage (VMON)</h2>
+  <figure><img src="img/sch_vmon.png" style="width:5.4in"><figcaption>Input, fuse and VMON divider (week 7, block 2).</figcaption></figure>
+  <p>R24 (90.9 k&Omega;) and R29 (10 k&Omega;) divide the DUT voltage by 10.09 (ratio 0.0991); R31/Cs2 (10 k&Omega;, 100 nF) filter it. 24 V reads 2.38 V at the pin and the ADC's full scale is about 33 V. The divider sits before the fuse F1, so if the fuse blows the voltage is still seen while the current is zero, and the firmware reports "No current flowing". With only two DUT terminals, the reading includes the drop along the DUT's leads (about 0.15 V at 3 A through 0.05 &Omega; of leads).</p>
+  <h2>Heatsink temperature (NTC1&ndash;3)</h2>
+  <figure><img src="img/sch_ntc.png" style="width:4.2in"><figcaption>One thermistor divider and filter (week 7, block 4). The week 8 PCB has three: JT1&ndash;JT3 with R25, R26 and R28.</figcaption></figure>
+  <p>Each thermistor (10 k&Omega; at 25 &deg;C, beta 3950) sits below a 10 k&Omega; resistor fed from the Nucleo's 3.3 V, followed by a 10 k&Omega; / 100 nF filter. About 1.65 V at 25 &deg;C, falling to about 0.2 V at 100 &deg;C. The firmware treats readings near either rail as a broken or shorted sensor.</p>
+  <div class="callout warn"><b class="t">The heatsinks are electrically live</b>The MOSFET's mounting tab is its drain, and the heatsink pads on the week 8 PCB are on the DUT+ net. Each heatsink therefore sits at the DUT voltage (up to 24 V). Thermistors must be insulated types or mounted with an insulating pad; otherwise the DUT voltage reaches the Nucleo's ADC pins.</div>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">36</span>Power, fan and switch</h1>
+  <figure><img src="img/sch_power.png" style="width:5.4in"><figcaption>Power input (week 7, block 1): J3 AUX (+12 V, GND, &minus;12 V), J6 switch, J4 fan, Cr1/Cr2.</figcaption></figure>
+  <ul>
+    <li><b>Op-amp supply:</b> the OPA2188s run from +12 V and &minus;12 V, brought in on J3. Only a +12 V adapter has been ordered, so either a dual supply is needed or the op-amps must be checked for single-supply (+12 V / GND) operation.</li>
+    <li><b>Cr2</b> is drawn with its + side on &minus;12 V; an electrolytic capacitor fitted that way will fail. Check it on the final schematic.</li>
+    <li><b>J6 switch</b> breaks the +12 V line, so the firmware cannot see it (<code>ELOAD_TOGGLE_FITTED 0</code>).</li>
+    <li><b>J4 fan</b> is wired straight to +12 V with no driver, so it always runs (<code>ELOAD_FAN_FITTED 0</code>; the firmware reports 100 %).</li>
+    <li><b>The Nucleo</b> is powered from its USB cable, which also carries the serial port.</li>
+  </ul>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">37</span>The PCB</h1>
+  <figure><img src="img/pcb_layout.png" style="width:6.6in"><figcaption>Preliminary layout (week 8): three heatsinks HS1&ndash;HS3 with Q1&ndash;Q3 across the top, shunts RS1&ndash;RS3 on 5 mm standoffs, op-amps U1&ndash;U3, J1 header along the bottom.</figcaption></figure>
+  <figure><img src="img/pcb_3d_top.png" style="width:5.8in"><figcaption>3D model, top view.</figcaption></figure>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">38</span>Thermal design</h1>
+  <table class="compact">
+    <thead><tr><th style="width:45%">Item (Ashley, weeks 7&ndash;8)</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Worst case per MOSFET</td><td>24 V &times; 1 A = 24 W (72 W total)</td></tr>
+      <tr><td>Junction to case / case to heatsink</td><td>0.31 / 0.21 &deg;C/W</td></tr>
+      <tr><td>Heatsink (Ohmite C2A-XT4-46E, still air)</td><td>2.8 &deg;C/W, one per MOSFET</td></tr>
+      <tr><td>Design ambient</td><td>40 &deg;C</td></tr>
+      <tr><td>Estimated junction / case</td><td>119.7 &deg;C / 112.2 &deg;C (target &le; 125 &deg;C)</td></tr>
+    </tbody>
+  </table>
+  <h2>How the firmware uses these numbers</h2>
+  <ul>
+    <li><b>Junction estimate:</b> each heatsink temperature + that MOSFET's power &times; 0.52 &deg;C/W. Trips at 125 &deg;C.</li>
+    <li><b>Thermal power limit:</b> each MOSFET may dissipate at most (120 &minus; heatsink) &divide; 0.52 W, so the junction estimate stays at or below 120 &deg;C.</li>
+    <li><b>Heatsink trip at 100 &deg;C.</b> In still air at 40 &deg;C ambient, full power would put the heatsinks near 107 &deg;C, above this trip. The always-running fan should keep them much cooler; use the Thermal Test to measure the real heatsink resistance. If needed, the trip could rise to about 110 &deg;C (junction about 122 &deg;C).</li>
+    <li><b>Thermal Test:</b> measures the real heatsink resistance and the maximum continuous power (chapter 6).</li>
+  </ul>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">39</span>Microcontroller settings (CubeMX)</h1>
+  <p class="lede">Every setting in <code>Main.ioc</code> and the reason for it. Anything not listed is CubeMX's default.</p>
+  <h2>Clock and project</h2>
+  <table class="compact">
+    <thead><tr><th style="width:32%">Setting</th><th style="width:26%">Value</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>System clock</td><td>170 MHz (HSI 16 MHz &divide; 4 &times; 85 &divide; 2)</td><td>Maximum speed; all buses at 170 MHz</td></tr>
+      <tr><td>Toolchain</td><td>CMake</td><td>Builds with the free ARM GCC already installed</td></tr>
+      <tr><td>Heap / stack</td><td>0x1000 / 0x1000 (4 KB each)</td><td><code>printf</code> with decimals needs heap</td></tr>
+      <tr><td>Library files</td><td>Copy only the necessary</td><td>Smaller project folder</td></tr>
+    </tbody>
+  </table>
+  <h2>ADC1 &mdash; all measurements</h2>
+  <table class="compact">
+    <thead><tr><th style="width:32%">Setting</th><th style="width:26%">Value</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Clock prescaler</td><td>Synchronous &divide;4 (42.5 MHz)</td><td>Within the ADC's limit, locked to the CPU clock</td></tr>
+      <tr><td>Resolution, alignment</td><td>12-bit, right</td><td></td></tr>
+      <tr><td>Scan mode, conversions</td><td>Enabled, 9</td><td>One trigger reads every input</td></tr>
+      <tr><td>Trigger</td><td>Timer 6 TRGO, rising edge</td><td>Exactly 1000 scans a second</td></tr>
+      <tr><td>Continuous mode</td><td>Disabled</td><td>The timer starts each scan</td></tr>
+      <tr><td>End of conversion</td><td>End of sequence</td><td>One interrupt per scan</td></tr>
+      <tr><td>DMA continuous requests</td><td>Enabled</td><td>DMA refills the buffer forever</td></tr>
+      <tr><td>Overrun</td><td>Data overwritten</td><td>Always keep the newest reading</td></tr>
+      <tr><td>Oversampling</td><td>16&times;, no shift, single trigger</td><td>Each result is the sum of 16 readings (0&ndash;65520): less noise, finer steps</td></tr>
+    </tbody>
+  </table>
+  <table class="compact">
+    <thead><tr><th>Rank</th><th>Channel</th><th>Pin</th><th>Signal</th><th>Sampling</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>IN1</td><td>PA0</td><td>VMON</td><td>47.5 cycles</td></tr>
+      <tr><td>2</td><td>IN2</td><td>PA1</td><td>IMON1</td><td>47.5</td></tr>
+      <tr><td>3</td><td>IN15</td><td>PB0</td><td>IMON2</td><td>47.5</td></tr>
+      <tr><td>4</td><td>IN7</td><td>PC1</td><td>IMON3</td><td>47.5</td></tr>
+      <tr><td>5</td><td>IN6</td><td>PC0</td><td>NTC1</td><td>47.5</td></tr>
+      <tr><td>6</td><td>VREFINT</td><td>internal</td><td>3.3 V reference check</td><td>247.5</td></tr>
+      <tr><td>7</td><td>Temp sensor</td><td>internal</td><td>Chip temperature</td><td>247.5</td></tr>
+      <tr><td>8</td><td>IN8</td><td>PC2</td><td>NTC2</td><td>47.5</td></tr>
+      <tr><td>9</td><td>IN9</td><td>PC3</td><td>NTC3</td><td>47.5</td></tr>
+    </tbody>
+  </table>
+  <p class="small">47.5 cycles is plenty because every input has a 100 nF filter capacitor to supply charge; the internal channels need at least 4&ndash;5 &micro;s (247.5 cycles = 5.8 &micro;s). Whole scan: about 0.35 ms of every 1 ms.</p>
+</section>
+
+<section class="chapter">
+  <h1>Microcontroller settings <span class="small">(continued)</span></h1>
+  <h2>Timers, DMA, DAC</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Peripheral</th><th style="width:36%">Settings</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>TIM6</td><td>Prescaler 169, period 999, TRGO = update</td><td>170 MHz &divide; 170 &divide; 1000 = 1 kHz ADC trigger</td></tr>
+      <tr><td>DMA1 Channel 1</td><td>ADC1, peripheral &rarr; memory, circular, half-word both sides, memory increment, priority high</td><td>Copies the 9 results into a buffer without the CPU. The firmware turns off the "half done" interrupt.</td></tr>
+      <tr><td>TIM3 CH2 (PC7)</td><td>Internal clock, prescaler 0, period 6799, PWM mode 1, pulse 0, auto-reload preload</td><td>25 kHz fan PWM (above hearing); starts at 0 %</td></tr>
+      <tr><td>DAC1 OUT1 (PA4)</td><td>Connected to external pin only, output buffer on, no trigger</td><td>The buffer drives the 30 k&Omega; divider; the code writes values whenever it likes</td></tr>
+    </tbody>
+  </table>
+  <h2>Communication</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Peripheral</th><th style="width:36%">Settings</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>SPI1 (PA5, PA7)</td><td>Transmit-only master, 8-bit, <b>LSB first</b>, prescaler 128 (1.33 MHz), CPOL low, CPHA 1st edge, software NSS</td><td>The Sharp panel wants LSB first and at most 2 MHz; its CS is active high, so it is a GPIO (PB6)</td></tr>
+      <tr><td>I2C1 (PB8, PB9)</td><td>Standard mode 100 kHz, timing 0x40B285C2</td><td>The encoder's seesaw chip; timing calculated by CubeMX for 170 MHz</td></tr>
+      <tr><td>LPUART1 (PA2, PA3)</td><td>Board support package VCP, 115200 8N1</td><td>Serial console through the ST-LINK</td></tr>
+    </tbody>
+  </table>
+  <h2>GPIO</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Pin</th><th style="width:36%">Settings</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>PA9 LOAD_EN</td><td>Output push-pull, initial level <b>low</b>, pull-down</td><td>The load must stay off until the firmware says so</td></tr>
+      <tr><td>PB5 PWR_SW</td><td>Input, pull-up</td><td>Toggle to GND; a broken wire reads OFF (safe)</td></tr>
+      <tr><td>PA10 ENC_INT</td><td>EXTI, falling edge, pull-up</td><td>The encoder pulls INT low on a change</td></tr>
+      <tr><td>PB6 LCD_CS</td><td>Output, initial low, high speed</td><td>Display not selected at power-up</td></tr>
+      <tr><td>Analog pins</td><td>ADC single-ended, no pull</td><td>A pull resistor would shift the readings</td></tr>
+    </tbody>
+  </table>
+  <h2>Interrupt priorities (NVIC) and watchdog</h2>
+  <table class="compact">
+    <thead><tr><th style="width:36%">Interrupt</th><th style="width:14%">Priority</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>SysTick</td><td>0</td><td>The millisecond clock (<code>HAL_GetTick</code>) must always run</td></tr>
+      <tr><td>DMA1 channel 1 (control loop)</td><td>1</td><td>Protection and regulation come before everything else</td></tr>
+      <tr><td>EXTI lines 10&ndash;15 (encoder, blue button)</td><td>5</td><td>Only sets a flag</td></tr>
+      <tr><td>LPUART1 (serial receive)</td><td>6 (set in code)</td><td>Least urgent</td></tr>
+    </tbody>
+  </table>
+  <p><b>IWDG</b> (independent watchdog): prescaler 32, reload 999. It counts the separate 32 kHz LSI clock, giving a timeout of about 1 s. The firmware pauses it while the debugger halts the chip.</p>
+</section>
+
+<section class="chapter">
+  <h1><span class="num">40</span>Open hardware items</h1>
+  <table>
+    <thead><tr><th style="width:5%">#</th><th style="width:34%">Item</th><th>Effect / suggestion</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Heatsinks at DUT+ potential</td><td>Use insulated thermistors or an insulating pad, or the DUT voltage reaches the ADC pins.</td></tr>
+      <tr><td>2</td><td>&plusmn;12 V needed, +12 V adapter ordered</td><td>Get a dual supply, or confirm the OPA2188 works from +12 V / GND.</td></tr>
+      <tr><td>3</td><td>Cr2 polarity</td><td>Drawn with + on &minus;12 V; check before fitting.</td></tr>
+      <tr><td>4</td><td>DAC low-end limit (about 0.2 A)</td><td>Spec minimum is 0.1 A; needs a larger divider or per-channel enables.</td></tr>
+      <tr><td>5</td><td>Toggle in the 12 V line</td><td>Wire it (or a second switch) to D4 for firmware shutdown.</td></tr>
+      <tr><td>6</td><td>No fan driver</td><td>Fan always on. Add the 2N7000 driver on D9 for speed control.</td></tr>
+      <tr><td>7</td><td>Heatsink temperature at full power</td><td>About 107 &deg;C in still air at 40 &deg;C; measure with the Thermal Test before raising the 100 &deg;C trip.</td></tr>
+      <tr><td>8</td><td>Shunt ground routing</td><td>3 A returns through ground; a few mV of drop is about 1 % error at a gain of 20. Route the IMON amplifier grounds to the shunts directly.</td></tr>
+      <tr><td>9</td><td>PC2 / PC3 header pins</td><td>Confirm the morpho pin numbers before wiring NTC2 and NTC3.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================================================================= APPENDICES -->
+<section class="chapter">
+  <h1><span class="num">A</span>Function reference</h1>
+  <p class="lede">Every public function, taken from the module headers. Functions marked <code>static</code> in the <code>.c</code> files are private helpers and are not listed.</p>
+  {{API_REFERENCE}}
+</section>
+
+<section class="chapter">
+  <h1><span class="num">B</span>Glossary</h1>
+  <table class="compact">
+    <thead><tr><th style="width:24%">Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>ADC</td><td>Analog-to-Digital Converter: the chip's voltmeter.</td></tr>
+      <tr><td>Ah / Wh</td><td>Amp-hours (charge) / watt-hours (energy).</td></tr>
+      <tr><td>BSP</td><td>Board Support Package: ST's code for the Nucleo's button, LED and serial port.</td></tr>
+      <tr><td>CC / CP / CR</td><td>Constant Current / Power / Resistance.</td></tr>
+      <tr><td>CRC</td><td>A checksum used to detect damaged stored settings.</td></tr>
+      <tr><td>CSV</td><td>Comma-separated values: text a spreadsheet can open.</td></tr>
+      <tr><td>CubeMX</td><td>ST's tool for choosing pins and peripheral settings; it writes the set-up code.</td></tr>
+      <tr><td>DAC</td><td>Digital-to-Analog Converter: the chip's voltage output (sets the current).</td></tr>
+      <tr><td>DMA</td><td>Direct Memory Access: hardware that copies data without the CPU.</td></tr>
+      <tr><td>DUT</td><td>Device Under Test: the source connected to the e-load.</td></tr>
+      <tr><td>EXTI</td><td>External interrupt: a pin that triggers an interrupt.</td></tr>
+      <tr><td>Flash</td><td>Memory that keeps its contents without power (program and settings).</td></tr>
+      <tr><td>GPIO</td><td>General-purpose input/output pin.</td></tr>
+      <tr><td>HAL</td><td>Hardware Abstraction Layer: ST's library of functions such as <code>HAL_ADC_Start</code>.</td></tr>
+      <tr><td>I&sup2;C</td><td>A two-wire bus (clock and data) used by the encoder.</td></tr>
+      <tr><td>IMON / VMON</td><td>Current monitor / voltage monitor signals.</td></tr>
+      <tr><td>Interrupt</td><td>A hardware signal that pauses the main program to run a short function.</td></tr>
+      <tr><td>IWDG</td><td>Independent watchdog: resets the chip if the program stops checking in.</td></tr>
+      <tr><td>Junction temperature (Tj)</td><td>Temperature inside the MOSFET's silicon, estimated from the heatsink and the power.</td></tr>
+      <tr><td>LSB first</td><td>Sending each byte starting with its lowest bit.</td></tr>
+      <tr><td>NTC</td><td>Negative Temperature Coefficient thermistor: its resistance falls as it heats up.</td></tr>
+      <tr><td>NVIC</td><td>The processor's interrupt controller; sets which interrupt wins.</td></tr>
+      <tr><td>Oversampling</td><td>Adding several ADC readings together to reduce noise.</td></tr>
+      <tr><td>PWM</td><td>Pulse-width modulation: switching on and off quickly; the on-fraction sets the fan speed.</td></tr>
+      <tr><td>Ramp</td><td>Changing the current gradually instead of jumping.</td></tr>
+      <tr><td>Shunt</td><td>A small known resistor whose voltage tells you the current.</td></tr>
+      <tr><td>SPI</td><td>A fast serial bus (clock and data) used by the display.</td></tr>
+      <tr><td>Thermal resistance</td><td>Degrees of temperature rise per watt of heat (&deg;C/W); lower is better.</td></tr>
+      <tr><td>Trim</td><td>The slow correction that makes the measured current match the setpoint.</td></tr>
+      <tr><td>USER CODE block</td><td>The marked parts of CubeMX files that survive regeneration.</td></tr>
+      <tr><td>VCOM</td><td>A bit the Sharp display needs flipped regularly to avoid damaging the liquid crystal.</td></tr>
+      <tr><td>Voc / Rint</td><td>A source's open-circuit voltage / internal resistance.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>

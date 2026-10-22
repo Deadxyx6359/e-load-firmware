@@ -1,0 +1,317 @@
+# Full PC test of the e-load firmware against the simulated load.
+# Simulated DUT (Device Under Test): 12 V source, 0.05 ohm internal resistance,
+# 5 A current limit. Menu order: 0 CC, 1 CP, 2 CR, 3 Sweep, 4 Profile,
+# 5 Thermal, 6 Settings, 7 Shut down.
+
+note Boot, calibrate, menu
+run 300
+shot 01_boot
+expect state BOOT
+run 1500
+shot 02_calibrate
+expect state CALIBRATE
+run_until MENU 3000
+shot 03_menu
+expect fault None
+expect output 0
+
+note Constant current 1 A
+send key s
+expect state SETUP
+shot 04_setup_cc
+send key s
+shot 05_setup_cc_editing
+send key s
+send key ds
+expect state WAIT_FOR_LOAD
+run 300
+shot 06_wait_for_load
+send sim dut 1
+run_until RUNNING 2000
+run 3000
+shot 07_running_cc
+expect output 1
+near SET 1.0 0.0001
+near I 1.0 0.01
+near ITRUE 1.0 0.02
+near V 11.95 0.05
+near I1 0.333 0.03
+near I2 0.333 0.03
+near I3 0.333 0.03
+
+note Constant current 0.1 A (minimum in the spec, 2 % = 2 mA)
+send wheel -90
+run 3000
+near SET 0.1 0.0001
+near I 0.1 0.002
+near ITRUE 0.1 0.002
+
+note Constant current 3 A (maximum)
+send key u
+send wheel 29
+run 3000
+near SET 3.0 0.0001
+near I 3.0 0.03
+near ITRUE 3.0 0.06
+near P 35.55 0.6
+shot 08_running_cc_3A
+
+note SELECT pauses and resumes the output
+send key s
+run 500
+expect output 0
+near ITRUE 0.0 0.01
+send key s
+run 1500
+expect output 1
+near I 3.0 0.03
+
+note DUT cannot supply 3 A: it current-limits at 1 A, its voltage collapses, DUT LIMIT (no fault)
+send sim ilim 1
+run 1000
+near DUTLIM 1 0
+near ITRUE 1.0 0.05
+near V 0.05 0.1
+expect output 1
+expect fault None
+shot 08b_running_dut_limit
+send sim ilim 5
+run 2000
+near DUTLIM 0 0
+near I 3.0 0.03
+
+note Blue button = emergency off
+button
+run 200
+expect output 0
+send key s
+run 1500
+expect output 1
+
+note Back to the menu saves the settings to flash
+send key l
+expect state MENU
+expect output 0
+reload
+near CCSET 3.0 0.0001
+
+note Constant power 20 W
+send key d
+send key s
+send key s
+send wheel 10
+send key s
+send key ds
+run_until RUNNING 2000
+run 3000
+shot 09_running_cp
+near SET 20.0 0.0001
+near P 20.0 0.3
+near I 1.68 0.03
+send key l
+expect state MENU
+
+note Constant resistance 10 ohm
+send key d
+send key s
+send key ds
+run_until RUNNING 2000
+run 3000
+shot 10_running_cr
+near SET 10.0 0.0001
+near I 1.194 0.02
+send key l
+
+note Power limit: 3 A from a 26 V source would be 78 W, limit is 72 W
+send key uu
+send key s
+send key ds
+run_until RUNNING 2000
+send sim voc 26
+run 4000
+expect limited 1
+expect fault None
+near P 72.0 1.5
+shot 11_running_power_limited
+send sim voc 12
+run 2000
+send key l
+
+note I-V sweep 0-3 A, 31 points
+send key ddd
+send key s
+shot 12_setup_sweep
+send key dddd
+send key s
+run_until SAMPLING 2000
+run 3000
+shot 13_sampling
+run_until SHOW_GRAPH 30000
+shot 14_graph_sweep
+expect result 1
+near N 31 0
+near R1 12.0 0.05
+near R2 0.05 0.01
+send key d
+shot 14b_graph_sweep_power
+send dump
+send key s
+expect state MENU
+
+note Load profile: staircase to 2 A (0.5/1/1.5/2 A for 5 s each)
+send key d
+send key s
+send key dddd
+send key s
+run_until RUNNING 2000
+run 12000
+shot 15_running_profile
+run_until SHOW_GRAPH 30000
+shot 16_graph_profile
+near R1 0.00694 0.0003
+near R2 0.0828 0.003
+send key d
+shot 16b_graph_profile_current
+send key s
+expect state MENU
+
+note Thermal test 10-60 W in 10 W steps on a 24 V source, 30 s minimum hold
+send sim voc 24
+send key d
+send key s
+shot 17_setup_thermal
+send key ddd
+send key s
+send wheel -9
+send key s
+send key d
+send key s
+run_until RUNNING 2000
+run 200000
+shot 18_running_thermal
+run_until SHOW_GRAPH 1500000
+shot 19_graph_thermal
+send dump
+near R1 1.13 0.08
+near R2 155 15
+send key s
+send sim voc 12
+run 1000
+
+note Battery discharge profile: 0.01 Ah battery at 2 A, stop at 10.5 V
+send sim ah 0.01
+send key u
+send key s
+send key s
+send wheel 3
+send key s
+send key ddd
+send key s
+send wheel 105
+send key s
+send key d
+send key s
+run_until SHOW_GRAPH 60000
+shot 20_graph_discharge
+expect result 1
+near R1 0.0047 0.0008
+send key s
+send sim ah 0
+
+note Turn the cutoff back off in Settings (it applies to every mode)
+send key dd
+send key s
+expect state SETTINGS
+send key s
+send wheel -105
+send key s
+send key l
+expect state MENU
+
+note Fault: over-voltage (30 V trip)
+send key uuuuuu
+send key s
+send key ds
+run_until RUNNING 2000
+send sim voc 31
+run_until FAULT 500
+expect fault Over-voltage
+expect output 0
+shot 21_fault_overvoltage
+send sim voc 12
+run 200
+send key S
+run_until MENU 3000
+
+note Fault: shorted MOSFET in channel 2
+send key s
+send key ds
+run_until RUNNING 2000
+run 1000
+send sim short 2
+run_until FAULT 1000
+expect output 0
+send sim short 0
+run 200
+send key S
+run_until MENU 3000
+
+note Fault: open channel 3 (blown fuse or dead MOSFET)
+send key s
+send key ds
+run_until RUNNING 2000
+send sim open 3
+run_until FAULT 5000
+expect fault imbalance
+send sim open 0
+send key S
+run_until MENU 3000
+
+note Fault: thermistor wire broken
+send sim ntc open
+run_until FAULT 2000
+expect fault Temp sensor
+send sim ntc ok
+run 200
+send key S
+run_until MENU 3000
+
+note Three thermistors (one per heatsink): each reads its own heatsink (still warm from the earlier tests)
+near TS1 30 8
+near TS2 30 8
+near TS3 30 8
+
+note Fault: thermistor 3 broken: the fault names sensor 3
+send sim ntc open 3
+run_until FAULT 2000
+expect fault Temp
+near FAULTCH 3 0
+send sim ntc ok
+run 200
+send key S
+run_until MENU 3000
+
+note DUT unplugged while running: back to CALIBRATE, then MENU
+send key s
+send key ds
+run_until RUNNING 2000
+run 1000
+send sim dut 0
+run_until CALIBRATE 3000
+run_until MENU 3000
+expect output 0
+
+note Settings screen
+send key dddddd
+send key s
+expect state SETTINGS
+shot 22_settings
+send key l
+expect state MENU
+
+note Shut down
+send key d
+send key s
+expect state SHUTDOWN
+shot 23_shutdown
+stats

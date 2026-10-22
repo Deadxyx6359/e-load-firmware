@@ -1,0 +1,19 @@
+// What happens every millisecond in Control_Tick()
+digraph tick {
+  graph [rankdir=LR, fontname="Segoe UI", fontsize=10, nodesep=0.3, ranksep=0.32, bgcolor="transparent", pad=0.15];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=9.5, color="#2f7d4f", fillcolor="#e9f6ee", width=1.05, height=0.62];
+  edge  [color="#55606e", arrowsize=0.6];
+
+  trig [label="TIM6\n1 kHz", fillcolor="#f2f2f2", color="#777777"];
+  adc  [label="ADC1 x 9\n+ DMA", fillcolor="#f2f2f2", color="#777777"];
+  m [label="1. Measure\nV, I1-3, P,\nT sinks"];
+  p [label="2. Protect\n12 checks"];
+  t [label="3. Target\nCC / CP / CR\nor test step"];
+  l [label="4. Limits\nI, P, thermal"];
+  r [label="5. Ramp\n10 A/s"];
+  c [label="6. Trim\nclose the loop"];
+  o [label="7. Output\nDAC + LOAD_EN"];
+  f [label="8. Fan\nevery 100 ms"];
+
+  trig -> adc -> m -> p -> t -> l -> r -> c -> o -> f;
+}

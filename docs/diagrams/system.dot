@@ -1,0 +1,45 @@
+// Whole-system block diagram (hardware level)
+digraph system {
+  graph [rankdir=LR, fontname="Segoe UI", fontsize=11, nodesep=0.35, ranksep=0.55, bgcolor="transparent", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Segoe UI", fontsize=10, color="#3b5b7f", fillcolor="#eef3f9", penwidth=1.2];
+  edge  [fontname="Segoe UI", fontsize=8.5, color="#55606e", arrowsize=0.7];
+
+  dut [label="DUT\n(power source\nunder test)", fillcolor="#fff4e0", color="#b7791f"];
+
+  subgraph cluster_pcb {
+    label="Ian's PCB"; fontsize=11; style="rounded,dashed"; color="#8a97a8";
+    fuse [label="J2 + F1 fuse\nCB1 100 uF"];
+    vmon [label="VMON divider\n90.9k / 10k + filter"];
+    ch [label="3 x load channel\nop-amp + MOSFET\n+ 0.1 ohm shunt", fillcolor="#e6f4ea", color="#2f7d4f"];
+    imon [label="3 x IMON amplifier\ngain 20.1"];
+    setdiv [label="Setpoint divider\n29.4k / 1k (/30.4)"];
+    en [label="Enable clamp\nQ5 + Q4"];
+    ntc [label="3 x NTC divider\none per heatsink"];
+    pwr [label="J3 +12 / GND / -12\nJ6 switch, J4 fan"];
+  }
+
+  subgraph cluster_nucleo {
+    label="NUCLEO-G474RE"; fontsize=11; style="rounded"; color="#3b5b7f";
+    adc [label="ADC1\n9 inputs, 1 kHz"];
+    dac [label="DAC1\nSET_NUC (A2)"];
+    gpio [label="LOAD_EN (D8)"];
+    mcu [label="Firmware\ncontrol loop + UI", fillcolor="#dfe8f5"];
+  }
+
+  lcd [label="Sharp 2.7\" LCD\n(SPI1)"];
+  enc [label="ANO encoder\n(I2C1 + INT)"];
+  pc  [label="PC\nserial log / console\n(ST-LINK USB)"];
+
+  dut -> fuse -> ch [label="  load current", color="#b7791f", penwidth=1.6];
+  fuse -> vmon;
+  vmon -> adc [label="VMON (A0)"];
+  ch -> imon -> adc [label="IMON1-3"];
+  ntc -> adc [label="NTC1-3"];
+  adc -> mcu;
+  mcu -> dac -> setdiv -> ch [label="SET_IN"];
+  mcu -> gpio -> en -> setdiv [label="clamps SET_IN\nto 0 when low"];
+  mcu -> lcd;
+  enc -> mcu;
+  mcu -> pc [dir=both];
+  pwr -> ch [style=dashed, label="+/-12 V"];
+}
