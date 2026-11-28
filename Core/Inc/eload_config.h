@@ -6,7 +6,7 @@ comes from the hardware in one place.*/
 
 /* ---- Build options ---- */
 
-#define ELOAD_SIMULATION 1 //eload sim? 
+#define ELOAD_SIMULATION 0 //eload sim? 
 #define ELOAD_TOGGLE_FITTED 0 // 0/I connected?
 #define ELOAD_NTC_CODE_INCL 1 // Termister?
 #define ELOAD_FAN_FITTED 0 // Fan?
